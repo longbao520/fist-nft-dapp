@@ -1,0 +1,1854 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>FIST · FNFT 国潮神兽 DApp</title>
+    <meta name="description" content="国潮神兽 FNFT 全球限量 1000 张，100 FIST 铸造、质押日产 10 FIST。FIST 代币、NFT 质押与 FistSwap 兑换，BSC 测试网，无真实价值。" />
+    <style>
+      /* ===== FIST FNFT v3 · 深墨金箔国潮视觉系统 =====
+         Token 一套复用：颜色/圆角/阴影/间距。深色为默认呈现。
+         对比度（对深墨底 #0c0a07 实测）：正文17.4 / 次级12.6 / 弱化9.1 /
+         金字13.6 / 朱砂字9.5 / 玉青12.5，全部 ≥4.5:1。 */
+      * { box-sizing: border-box; }
+      :root {
+        --bg:#0c0a07; --bg-2:#120e08; --panel:#1a150e; --panel-2:#241b10; --panel-3:#2d2113;
+        --line:rgba(233,196,106,.20); --line-soft:rgba(233,196,106,.12);
+        --text:#f7f0dd; --muted:#d9cdb2; --faint:#bfae8d;
+        --gold:#f0d48a; --gold-2:#e9c46a; --gold-deep:#9a7414;
+        --cinnabar:#ff9a76; --cinnabar-deep:#c73e1d; --jade:#6fe3b4;
+        /* 兼容原 JS 内联样式引用的变量名（滑点选中态用 --blue） */
+        --blue:#8f6a10; --amber:var(--gold); --violet:var(--jade);
+        --green:var(--jade); --red:#ff8a7a; --chip:var(--panel-2);
+        --r-lg:22px; --r-md:16px; --r-sm:12px;
+        --shadow:0 18px 44px rgba(0,0,0,.45);
+        --serif:"Songti SC","STSong","Noto Serif SC","SimSun",serif;
+        --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue","Microsoft YaHei",Arial,sans-serif;
+      }
+      html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; color-scheme:dark; }
+      body {
+        margin:0; color:var(--text); font-family:var(--sans);
+        font-size:17px; line-height:1.55; letter-spacing:.01em;
+        -webkit-font-smoothing:antialiased;
+        background:
+          radial-gradient(1100px 520px at 85% -120px, rgba(233,196,106,.14), transparent 62%),
+          radial-gradient(900px 480px at -10% 240px, rgba(199,62,29,.10), transparent 60%),
+          radial-gradient(800px 600px at 50% 115%, rgba(47,143,110,.08), transparent 60%),
+          linear-gradient(180deg, var(--bg-2), var(--bg) 420px);
+        background-color:var(--bg);
+        padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
+      }
+      .mono { font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]) { min-height:44px; }
+      :focus-visible { outline:2px solid var(--gold); outline-offset:2px; border-radius:6px; }
+
+      /* ---- 顶栏 ---- */
+      .topbar {
+        position:sticky; top:0; z-index:40;
+        background:rgba(12,10,7,.82);
+        -webkit-backdrop-filter:saturate(160%) blur(18px); backdrop-filter:saturate(160%) blur(18px);
+        border-bottom:1px solid var(--line-soft);
+      }
+      .topbar-inner { max-width:1180px; margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:16px; }
+      .brand { display:flex; align-items:center; gap:12px; min-width:0; flex:1; }
+      .seal {
+        flex:none; width:44px; height:44px; border-radius:10px; display:grid; place-items:center;
+        background:linear-gradient(145deg,#d84a24,#a82e12); color:#fff7e8;
+        font-family:var(--serif); font-size:24px; font-weight:700;
+        box-shadow:inset 0 0 0 2px rgba(255,247,232,.35), 0 6px 16px rgba(199,62,29,.35);
+      }
+      .brand .name { font-family:var(--serif); font-size:20px; font-weight:700; letter-spacing:.06em; white-space:nowrap; }
+      .brand .name em { font-style:normal; color:var(--gold); }
+      .brand .tag { font-size:12px; color:var(--faint); letter-spacing:.22em; white-space:nowrap; }
+      .strip { display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted); }
+      .badge { display:inline-flex; align-items:center; gap:7px; padding:6px 12px; border-radius:980px; font-weight:600; font-size:13px; background:var(--panel-2); border:1px solid var(--line-soft); color:var(--muted); white-space:nowrap; }
+      .badge .dot { width:8px; height:8px; border-radius:50%; background:var(--gold-2); flex:none; }
+      .badge.live { color:var(--jade); }
+      .badge.live .dot { background:var(--jade); box-shadow:0 0 0 4px rgba(111,227,180,.15); }
+      .notice {
+        max-width:1180px; margin:14px auto 0; padding:0 22px;
+      }
+      .notice-in {
+        display:flex; gap:10px; align-items:baseline; flex-wrap:wrap;
+        border:1px solid var(--line); border-left:4px solid var(--cinnabar-deep);
+        background:linear-gradient(90deg, rgba(199,62,29,.14), rgba(233,196,106,.06));
+        border-radius:var(--r-sm); padding:10px 16px; font-size:14px; color:var(--muted);
+      }
+      .notice-in b { color:var(--gold); letter-spacing:.08em; }
+
+      [id] { scroll-margin-top:96px; }
+      .wrap { max-width:1180px; margin:0 auto; padding:8px 22px 56px; }
+      .page { display:none; animation:pageIn .32s cubic-bezier(.2,0,0,1); }
+      .page.active { display:block; }
+      @keyframes pageIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+      /* ---- 通用排版 ---- */
+      .eyebrow { font-size:13px; font-weight:700; letter-spacing:.34em; color:var(--gold); text-transform:uppercase; }
+      .sec-head { margin:56px 0 20px; }
+      .sec-head h2, .card h2 { font-family:var(--serif); font-size:30px; line-height:1.25; margin:6px 0 6px; letter-spacing:.04em; }
+      .sec-head p, .card .sub { margin:0; color:var(--muted); font-size:15.5px; line-height:1.65; max-width:760px; }
+      .card {
+        background:linear-gradient(180deg, rgba(233,196,106,.05), transparent 140px), var(--panel);
+        border:1px solid var(--line-soft); border-radius:var(--r-lg);
+        padding:30px; box-shadow:var(--shadow);
+      }
+      .card + .card { margin-top:20px; }
+      .hint { font-size:13.5px; color:var(--faint); text-align:center; margin:14px 4px 0; line-height:1.6; }
+      .gold-rule { height:1px; border:0; margin:0; background:linear-gradient(90deg,transparent,var(--gold-deep),transparent); opacity:.55; }
+
+      /* ---- 按钮 ---- */
+      .btn {
+        appearance:none; cursor:pointer; width:100%; min-height:52px;
+        padding:13px 24px; border-radius:980px; font-size:17px; font-weight:700;
+        font-family:inherit; letter-spacing:.03em; border:1px solid transparent;
+        transition:transform .15s cubic-bezier(.2,0,0,1), opacity .2s ease, background .2s ease;
+      }
+      .btn:active { transform:scale(.985); }
+      .btn:disabled { opacity:.38; cursor:not-allowed; transform:none; }
+      .btn-mint {
+        background:linear-gradient(180deg,#f6dd9b,var(--gold-2) 55%,#d9ae45);
+        color:#241806; box-shadow:0 10px 26px rgba(217,174,69,.28), inset 0 1px 0 rgba(255,255,255,.55);
+      }
+      .btn-mint:not(:disabled):hover { filter:brightness(1.05); }
+      .btn-ghost { background:var(--panel-2); color:var(--gold); border-color:var(--line); font-size:15.5px; min-height:48px; }
+      .btn-ghost:not(:disabled):hover { background:var(--panel-3); }
+      .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+      .btn-auto { width:auto; }
+
+      /* ---- Mint 落地首屏 ---- */
+      .hero { padding:52px 0 8px; text-align:center; position:relative; }
+      .hero .v-text {
+        position:absolute; top:64px; font-family:var(--serif); color:rgba(240,212,138,.30);
+        writing-mode:vertical-rl; letter-spacing:.5em; font-size:15px; user-select:none;
+      }
+      .hero .v-left { left:6px; } .hero .v-right { right:6px; }
+      .hero h1 {
+        margin:14px 0 0; font-family:var(--serif); font-weight:700;
+        font-size:clamp(42px,7.2vw,76px); line-height:1.16; letter-spacing:.05em;
+      }
+      .hero h1 .nft-word { color:var(--gold); text-shadow:0 0 34px rgba(233,196,106,.35); }
+      .hero h1 .coin { color:var(--cinnabar); }
+      .hero .lede { margin:22px auto 0; color:var(--muted); font-size:18.5px; line-height:1.75; max-width:780px; }
+      .hero .lede strong { color:var(--text); }
+      .keyfacts {
+        display:grid; grid-template-columns:repeat(3,1fr); gap:14px;
+        max-width:880px; margin:36px auto 0; text-align:center;
+      }
+      .keyfact { border:1px solid var(--line-soft); border-radius:var(--r-md); padding:20px 12px 16px; background:rgba(26,21,14,.72); }
+      .keyfact .num { font-size:clamp(26px,4vw,38px); font-weight:800; letter-spacing:-.01em; color:var(--gold); font-variant-numeric:tabular-nums; }
+      .keyfact .num small { font-size:15px; font-weight:700; color:var(--muted); }
+      .keyfact .lbl { margin-top:4px; font-size:13.5px; color:var(--faint); letter-spacing:.14em; }
+      .hero-cta { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:34px; }
+      .hero-cta .btn { width:auto; min-width:250px; min-height:56px; font-size:18px; }
+      .hero-note { margin-top:14px; font-size:13.5px; color:var(--faint); }
+
+      /* ---- 八神兽展示墙 ---- */
+      .showcase { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+      .showcase figure {
+        margin:0; border-radius:var(--r-md); overflow:hidden; position:relative;
+        border:1px solid var(--line); background:var(--panel-2);
+        box-shadow:0 14px 34px rgba(0,0,0,.5);
+        transition:transform .3s cubic-bezier(.2,0,0,1), border-color .3s ease;
+      }
+      .showcase figure:hover { transform:translateY(-5px); border-color:rgba(240,212,138,.55); }
+      .showcase img { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
+      .showcase figcaption {
+        position:absolute; left:0; right:0; bottom:0; padding:34px 14px 12px; color:#fff7e8;
+        background:linear-gradient(transparent, rgba(8,6,3,.88));
+        display:flex; align-items:baseline; justify-content:space-between; gap:8px;
+      }
+      .showcase .bname { font-family:var(--serif); font-size:19px; font-weight:700; letter-spacing:.1em; }
+      .showcase .brole { font-size:12.5px; color:var(--gold); letter-spacing:.12em; white-space:nowrap; }
+      .showcase .mythic-tag {
+        position:absolute; top:12px; right:12px; padding:4px 11px; border-radius:980px;
+        background:rgba(168,46,18,.92); color:#fff7e8; font-size:12px; font-weight:700; letter-spacing:.14em;
+        border:1px solid rgba(255,247,232,.4);
+      }
+
+      /* ---- 闭环三步 ---- */
+      .flow { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:stretch; gap:0; margin-top:20px;
+        border:1px solid var(--line-soft); border-radius:var(--r-lg); overflow:hidden; background:var(--panel); }
+      .flow .step { padding:24px 26px; min-width:0; }
+      .flow .k { font-size:12.5px; color:var(--faint); font-weight:700; letter-spacing:.24em; }
+      .flow .v { font-family:var(--serif); font-size:27px; font-weight:700; margin-top:5px; color:var(--gold); letter-spacing:.04em; }
+      .flow .d { font-size:14px; color:var(--muted); margin-top:4px; line-height:1.6; }
+      .flow .arrow { display:grid; place-items:center; color:var(--gold-deep); font-size:22px; padding:0 2px; }
+
+      /* ---- Mint 面板 ---- */
+      .mint-grid { display:grid; grid-template-columns:1.05fr 1fr; gap:34px; align-items:start; }
+      .supply-big { display:flex; align-items:baseline; gap:12px; margin-top:8px; }
+      .supply-big .now { font-size:clamp(56px,7vw,84px); font-weight:800; line-height:1; color:var(--gold); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+      .supply-big .of { font-size:20px; color:var(--muted); font-weight:600; }
+      .supply .row { display:flex; justify-content:space-between; font-size:14px; color:var(--muted); margin:18px 0 9px; }
+      .supply .row b { color:var(--text); font-variant-numeric:tabular-nums; }
+      .bar { height:12px; border-radius:99px; background:var(--panel-3); overflow:hidden; border:1px solid var(--line-soft); }
+      .bar i { display:block; height:100%; width:0; border-radius:99px;
+        background:linear-gradient(90deg,#b98a1e,var(--gold-2),#f6dd9b);
+        transition:width .6s cubic-bezier(.2,0,0,1); }
+      .supply-note { margin-top:12px; font-size:14px; color:var(--faint); line-height:1.65; }
+      .wallet { display:flex; align-items:center; gap:14px; background:var(--panel-2); border:1px solid var(--line-soft); border-radius:var(--r-md); padding:15px 16px; }
+      .wallet .avatar { width:46px; height:46px; flex:none; border-radius:12px; display:grid; place-items:center;
+        font-family:var(--serif); font-weight:700; font-size:21px; color:#241806;
+        background:linear-gradient(145deg,#f6dd9b,#d9ae45); }
+      .wallet .who { min-width:0; flex:1; }
+      .wallet .addr { font-size:15.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .wallet .net { font-size:13px; color:var(--faint); margin-top:1px; }
+      .wallet .net .ok { color:var(--jade); font-weight:700; }
+      .stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 0; }
+      .stat { background:var(--panel-2); border:1px solid var(--line-soft); border-radius:var(--r-md); padding:16px 18px; min-width:0; }
+      .stat .k { font-size:13px; color:var(--faint); font-weight:700; letter-spacing:.1em; }
+      .stat .v { font-size:29px; font-weight:800; letter-spacing:-.015em; margin-top:3px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+      .stat .v small { font-size:13.5px; color:var(--muted); font-weight:600; }
+      .stat .v.amber { color:var(--gold); }
+      .stat .v.violet { color:var(--jade); }
+      .log { display:none; }
+
+      /* ---- 为什么持有 / 稀有度 / 进化 / 路线图 ---- */
+      .value-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:22px; }
+      .value-item { background:var(--panel-2); border:1px solid var(--line-soft); border-top:3px solid var(--gold-deep); border-radius:var(--r-md); padding:22px 20px; min-width:0; }
+      .value-item:nth-child(2) { border-top-color:#2f8f6e; }
+      .value-item:nth-child(3) { border-top-color:var(--cinnabar-deep); }
+      .value-item:nth-child(4) { border-top-color:#7a5fd0; }
+      .value-item .big { font-family:var(--serif); font-size:26px; font-weight:700; color:var(--gold); letter-spacing:.02em; }
+      .value-item .t { font-weight:700; font-size:15.5px; margin:6px 0 8px; }
+      .value-item .d { color:var(--muted); font-size:14px; line-height:1.72; }
+      .rarity-row { display:flex; align-items:center; gap:14px; margin:13px 0; font-size:15px; }
+      .rarity-row .name { width:56px; font-weight:700; flex:none; letter-spacing:.08em; }
+      .rarity-row .track { flex:1; height:14px; border-radius:7px; background:var(--panel-3); overflow:hidden; }
+      .rarity-row .fill { height:100%; border-radius:7px; min-width:4px; }
+      .rarity-row .num { width:118px; text-align:right; color:var(--muted); flex:none; font-variant-numeric:tabular-nums; }
+      .evo { display:grid; grid-template-columns:repeat(5,1fr); gap:0; margin-top:26px; position:relative; }
+      .evo::before { content:""; position:absolute; left:10%; right:10%; top:21px; height:2px;
+        background:linear-gradient(90deg,#b0793f,#c0c8d8,#f0b90b,#6ee7ff,#ff5ee1); opacity:.55; }
+      .evo-step { text-align:center; padding:0 8px; position:relative; }
+      .evo-dot { width:44px; height:44px; margin:0 auto; border-radius:50%; display:grid; place-items:center;
+        font-family:var(--serif); font-weight:700; font-size:16px; background:var(--panel); position:relative; z-index:1; }
+      .evo-step .lv { margin-top:12px; font-weight:800; font-size:16.5px; letter-spacing:.06em; }
+      .evo-step .need { margin-top:3px; font-size:13px; color:var(--faint); line-height:1.55; }
+      .roadmap { margin:10px 0 0; padding:0; list-style:none; }
+      .roadmap li { display:flex; gap:16px; padding:15px 0; border-bottom:1px solid var(--line-soft); font-size:15.5px; line-height:1.65; color:var(--muted); }
+      .roadmap li:last-child { border-bottom:0; }
+      .roadmap .phase { font-weight:800; flex:none; width:82px; color:var(--gold); letter-spacing:.08em; }
+      .roadmap .phase.done { color:var(--jade); }
+
+      /* ---- 子页页头 ---- */
+      .page-head { margin:44px 0 22px; display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+      .page-head h2 { font-family:var(--serif); font-size:clamp(32px,5vw,44px); margin:8px 0 6px; letter-spacing:.05em; line-height:1.2; }
+      .page-head p { margin:0; color:var(--muted); font-size:15.5px; line-height:1.7; max-width:720px; }
+      .page-head .head-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+      .count { font-size:15px; color:var(--muted); }
+      .count b { color:var(--gold); }
+      .gallery-head { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+      .gallery-head h2 { margin:0; }
+
+      /* ---- NFT 卡 / 空状态 ---- */
+      .nfts { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:18px; margin-top:24px; }
+      .nft { border-radius:var(--r-md); overflow:hidden; background:var(--panel-2); border:1px solid var(--line-soft);
+        transition:transform .28s cubic-bezier(.2,0,0,1), border-color .28s ease; }
+      .nft:hover { transform:translateY(-4px); border-color:rgba(240,212,138,.5); }
+      .art-wrap { position:relative; }
+      .nft .art { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:var(--panel-3); }
+      .evo-badge { position:absolute; top:11px; left:11px; padding:4px 11px; border-radius:980px; font-size:12px; font-weight:800;
+        background:rgba(10,8,5,.82); border:1px solid rgba(240,212,138,.45); letter-spacing:.05em; }
+      .nft .meta { padding:15px 17px 17px; }
+      .nft .name { font-family:var(--serif); font-weight:700; font-size:18px; letter-spacing:.04em; }
+      .nft .desc { font-size:13px; color:var(--muted); margin-top:4px; line-height:1.55; }
+      .nft .btn { margin-top:12px; }
+      .owner { font-size:12.5px; color:var(--faint); margin-top:5px; }
+      .empty { margin-top:24px; border:1.5px dashed rgba(233,196,106,.35); border-radius:var(--r-lg);
+        padding:54px 26px; text-align:center; color:var(--muted);
+        background:radial-gradient(420px 200px at 50% 0%, rgba(233,196,106,.09), transparent 70%); }
+      .empty .big { font-family:var(--serif); font-size:40px; font-weight:700; color:rgba(240,212,138,.55); letter-spacing:.28em; }
+      .empty p { margin:12px auto 0; font-size:15.5px; max-width:420px; line-height:1.7; }
+      .empty .empty-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:22px; }
+      .empty .btn { width:auto; min-width:170px; }
+
+      /* ---- 质押 ---- */
+      .stake-hero { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:14px; margin-top:22px; }
+      .stake-hero .stat { padding:22px; }
+      .stake-hero .stat .v { font-size:clamp(30px,4.4vw,44px); }
+      .pool-bar-wrap { margin-top:18px; }
+      .pool-bar-wrap .row { display:flex; justify-content:space-between; font-size:13.5px; color:var(--faint); margin-bottom:8px; }
+      .data-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
+      .data-stats.cols3 { grid-template-columns:repeat(3,1fr); }
+      #stakeActions .btn { width:100%; margin:0 0 10px; }
+      .stake-card { display:flex; gap:15px; align-items:center; background:var(--panel-2); border:1px solid var(--line-soft);
+        border-radius:var(--r-md); padding:13px; margin-bottom:11px; }
+      .stake-card img { width:74px; height:74px; border-radius:12px; object-fit:cover; flex:none; border:1px solid var(--line); }
+      .stake-card .info { flex:1; min-width:0; }
+      .stake-card .name { font-family:var(--serif); font-weight:700; font-size:17px; }
+      .stake-card .meta { color:var(--muted); font-size:13px; margin-top:3px; line-height:1.55; }
+      .stake-card .btn { width:auto !important; margin:0 !important; padding:10px 20px; flex:none; }
+      .stake-sec { font-size:13px; font-weight:800; color:var(--gold); margin:22px 0 11px; letter-spacing:.22em; }
+
+      /* ---- Swap ---- */
+      .swap-box { max-width:680px; margin:26px auto 0; }
+      .swap-side { background:var(--panel-2); border:1px solid var(--line-soft); border-radius:var(--r-md); padding:18px; }
+      .swap-side .side-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+      .swap-side .side-head b { font-size:16px; letter-spacing:.04em; }
+      .swap-amount-row { display:flex; gap:10px; margin-top:12px; }
+      input#swapAmount, input#liqFist, input#liqBnb {
+        background:var(--bg-2) !important; border:1px solid var(--line) !important; border-radius:var(--r-sm) !important;
+        color:var(--text) !important; font-family:inherit; min-height:56px; font-variant-numeric:tabular-nums;
+      }
+      input#swapAmount { flex:1; min-width:0; padding:14px 16px; font-size:24px; font-weight:700; }
+      input#liqFist, input#liqBnb { width:100%; padding:14px 16px; font-size:17px; }
+      input#swapAmount:focus, input#liqFist:focus, input#liqBnb:focus { outline:2px solid var(--gold); outline-offset:1px; }
+      input::placeholder { color:var(--faint); }
+      .swap-dir { display:flex; justify-content:center; margin:-6px 0; position:relative; z-index:1; }
+      .swap-dir .btn { width:auto; min-height:44px; padding:8px 22px; border-radius:980px; background:var(--panel-3); }
+      .swap-out { font-size:26px; font-weight:800; color:var(--gold); margin-top:10px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+      .quote-detail { margin-top:16px; border:1px solid var(--line-soft); border-radius:var(--r-md); padding:6px 18px; background:rgba(18,14,8,.55); }
+      .quote-detail .qrow { display:flex; justify-content:space-between; align-items:center; gap:14px; padding:11px 0; border-bottom:1px solid var(--line-soft); font-size:14.5px; color:var(--muted); }
+      .quote-detail .qrow:last-child { border-bottom:0; }
+      .quote-detail .qrow b { color:var(--text); font-variant-numeric:tabular-nums; text-align:right; }
+      .slip-btn { width:auto !important; min-height:44px !important; padding:8px 16px !important; margin-left:6px; }
+      .sub-sec { margin-top:34px; border-top:1px solid var(--line-soft); padding-top:26px; }
+      .sub-sec h3 { font-family:var(--serif); font-size:22px; margin:0 0 6px; letter-spacing:.04em; }
+
+      /* ---- 数据页 ---- */
+      .below { display:grid; grid-template-columns:1.15fr 1fr; gap:20px; margin-top:20px; align-items:start; }
+      table.spec { width:100%; border-collapse:collapse; font-size:15px; margin-top:8px; }
+      table.spec th, table.spec td { text-align:left; padding:12px 4px; border-bottom:1px solid var(--line-soft); vertical-align:top; line-height:1.55; }
+      table.spec tr:last-child th, table.spec tr:last-child td { border-bottom:0; }
+      table.spec th { color:var(--faint); font-weight:600; width:34%; font-size:13.5px; letter-spacing:.06em; }
+      table.spec td { font-weight:600; word-break:break-all; }
+      .rank { list-style:none; margin:16px 0 0; padding:0; display:grid; gap:10px; }
+      .rank li { position:relative; display:flex; align-items:center; gap:12px; background:var(--panel-2);
+        border:1px solid var(--line-soft); border-radius:var(--r-sm); padding:13px 16px; font-size:15px; overflow:hidden; }
+      .rank li .rank-fill { position:absolute; left:0; top:0; bottom:0; width:0;
+        background:linear-gradient(90deg, rgba(233,196,106,.20), rgba(233,196,106,.05));
+        transition:width .5s cubic-bezier(.2,0,0,1); pointer-events:none; }
+      .rank .no { position:relative; flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+        background:var(--panel-3); border:1px solid var(--line); font-weight:800; font-size:13px; color:var(--gold); }
+      .rank li:nth-child(1) .no { background:linear-gradient(145deg,#f6dd9b,#d9ae45); color:#241806; }
+      .rank .who { position:relative; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .rank .cnt { position:relative; font-weight:800; color:var(--gold); white-space:nowrap; }
+      .refresh-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:18px; }
+      .refresh-row .btn { width:auto; }
+      .source-note { font-size:13px; color:var(--faint); }
+      .source-note b { color:var(--jade); }
+
+      .warn { margin-top:34px; border:1px solid var(--line); border-left:4px solid var(--cinnabar-deep);
+        border-radius:var(--r-md); padding:22px 26px; font-size:15px; color:var(--muted); line-height:1.75;
+        background:linear-gradient(90deg, rgba(199,62,29,.10), transparent 60%), var(--panel); }
+      .warn b { color:var(--gold); }
+      footer { margin-top:34px; font-size:13px; color:var(--faint); text-align:center; line-height:1.8; letter-spacing:.1em; }
+
+      /* ---- Toast ---- */
+      .toast {
+        position:fixed; left:50%; bottom:calc(104px + env(safe-area-inset-bottom,0px));
+        transform:translateX(-50%) translateY(16px); z-index:60;
+        max-width:min(92vw,560px); padding:15px 22px; border-radius:var(--r-md);
+        background:rgba(36,27,16,.96); color:var(--text); border:1px solid var(--line);
+        font-size:15px; line-height:1.55; box-shadow:var(--shadow);
+        opacity:0; pointer-events:none; text-align:center;
+        transition:opacity .25s ease, transform .25s cubic-bezier(.2,0,0,1);
+      }
+      .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+      .toast.bad { background:rgba(120,26,12,.96); }
+      .toast.good { background:rgba(16,74,52,.96); }
+
+      /* ---- 底部 Tab ---- */
+      .tabbar {
+        position:fixed; left:0; right:0; bottom:0; z-index:50;
+        display:flex; justify-content:center;
+        background:rgba(14,11,7,.86);
+        -webkit-backdrop-filter:saturate(160%) blur(20px); backdrop-filter:saturate(160%) blur(20px);
+        border-top:1px solid var(--line);
+        padding-bottom:env(safe-area-inset-bottom,0px);
+      }
+      .tabbar-inner { display:flex; width:100%; max-width:680px; }
+      .tab {
+        flex:1; appearance:none; border:0; background:none; cursor:pointer; position:relative;
+        display:flex; flex-direction:column; align-items:center; gap:3px;
+        padding:10px 4px 9px; min-height:60px;
+        font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:.06em;
+        color:var(--faint); transition:color .2s ease;
+      }
+      .tab svg { width:26px; height:26px; }
+      .tab.active { color:var(--gold); }
+      .tab.active::before { content:""; position:absolute; top:-1px; left:50%; transform:translateX(-50%);
+        width:34px; height:3px; border-radius:0 0 4px 4px; background:var(--gold-2); }
+
+      /* ---- 桌面故意布局 ---- */
+      @media (min-width:1024px) {
+        .hero { padding-top:68px; }
+        .showcase { grid-template-columns:repeat(4,1fr); gap:18px; }
+        .card { padding:36px; }
+        .nfts { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+      }
+      /* ---- 平板 ---- */
+      @media (max-width:1023px) {
+        .value-grid { grid-template-columns:1fr 1fr; }
+        .below { grid-template-columns:1fr; }
+        .mint-grid { grid-template-columns:1fr; gap:24px; }
+        .hero .v-text { display:none; }
+      }
+      /* ---- 手机故意布局 ---- */
+      @media (max-width:640px) {
+        .topbar-inner { padding:10px 14px; gap:10px; }
+        .brand .tag { display:none; }
+        .brand .name { font-size:17px; }
+        .seal { width:38px; height:38px; font-size:20px; }
+        .strip .badge { display:none; }
+        #connectBtnTop { padding:10px 16px !important; font-size:15px; }
+        .notice { padding:0 14px; margin-top:10px; }
+        .notice-in { font-size:13px; padding:9px 13px; }
+        .wrap { padding:4px 14px 44px; }
+        .hero { padding:36px 0 4px; }
+        .hero .lede { font-size:16.5px; }
+        .keyfacts { gap:9px; margin-top:26px; }
+        .keyfact { padding:15px 6px 12px; }
+        .keyfact .lbl { font-size:12px; letter-spacing:.06em; }
+        .hero-cta .btn { min-width:0; flex:1; font-size:16px; padding:12px 8px; white-space:nowrap; }
+        .showcase { grid-template-columns:repeat(2,1fr); gap:10px; }
+        .showcase .bname { font-size:16px; }
+        .sec-head { margin:42px 0 16px; }
+        .sec-head h2, .card h2 { font-size:25px; }
+        .card { padding:22px 18px; border-radius:18px; }
+        .flow { grid-template-columns:1fr; }
+        .flow .arrow { transform:rotate(90deg); padding:0; }
+        .flow .step { padding:18px 22px; }
+        .value-grid { grid-template-columns:1fr; }
+        .evo { grid-template-columns:1fr; gap:18px; margin-top:8px; }
+        .evo::before { left:21px; right:auto; top:10px; bottom:10px; width:2px; height:auto;
+          background:linear-gradient(180deg,#b0793f,#c0c8d8,#f0b90b,#6ee7ff,#ff5ee1); }
+        .evo-step { display:flex; align-items:center; gap:16px; text-align:left; padding:0; }
+        .evo-dot { margin:0; flex:none; }
+        .evo-step .lv { margin-top:0; }
+        .stake-hero { grid-template-columns:1fr; }
+        .data-stats { grid-template-columns:1fr 1fr; }
+        .data-stats.cols3 { grid-template-columns:1fr 1fr; }
+        .nfts { grid-template-columns:repeat(2,1fr); gap:11px; }
+        .nft .meta { padding:12px 13px 14px; }
+        .rarity-row .num { width:96px; font-size:13.5px; }
+        .rarity-row .name { width:46px; }
+        .page-head { margin:32px 0 18px; }
+        .stat .v { font-size:24px; }
+        .stake-card img { width:60px; height:60px; }
+        .tabbar-inner { max-width:100%; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+        html { scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="seal" aria-hidden="true">拳</div>
+          <div>
+            <div class="name">FIST <em>· FNFT</em></div>
+            <div class="tag">国潮神兽 · 限量一千</div>
+          </div>
+        </div>
+        <div class="strip">
+          <span class="badge" id="modeBadge"><span class="dot"></span><span id="modeText">链上模式 · BSC 测试网</span></span>
+          <button class="btn btn-mint btn-auto" id="connectBtnTop" type="button" style="min-height:48px;padding:11px 24px">连接钱包</button>
+        </div>
+      </div>
+    </header>
+    <div class="notice" role="note">
+      <div class="notice-in"><b>测试网 · 无真实价值</b><span>BSC 测试网运行，请勿转入真实资产；本页永远不会向你要助记词或私钥。</span></div>
+    </div>
+
+    <main class="wrap">
+      <div class="page active" id="page-mint">
+        <section class="hero">
+          <span class="v-text v-left" aria-hidden="true">八方神兽镇守</span>
+          <span class="v-text v-right" aria-hidden="true">限量一千永不增发</span>
+          <div class="eyebrow">FIST × FNFT · BSC 测试网链上发行</div>
+          <h1>国潮神兽 <span class="nft-word">FNFT</span><br />全球限量 <span class="coin">1000 张</span></h1>
+          <p class="lede">青龙、白虎、朱雀、玄武、麒麟、貔貅、五爪金龙、凤凰——八大神兽，五档稀有度。<strong>100 FIST 铸造一张，质押每天产 10 FIST</strong>，进化等级随质押时长生长。币、NFT、质押、Swap，全部链上可查。</p>
+          <div class="keyfacts" aria-label="关键数字">
+            <div class="keyfact"><div class="num">1000 <small>张</small></div><div class="lbl">总量封顶 · 合约写死</div></div>
+            <div class="keyfact"><div class="num">100 <small>FIST</small></div><div class="lbl">铸造价格 / 张</div></div>
+            <div class="keyfact"><div class="num">10 <small>FIST/天</small></div><div class="lbl">质押产出 / 张</div></div>
+          </div>
+          <div class="hero-cta">
+            <button class="btn btn-mint" type="button" data-hero-cta="1">连接钱包 · 开始 Mint</button>
+            <button class="btn btn-ghost" type="button" data-scroll-to="beasts">先看八神兽 ↓</button>
+          </div>
+          <p class="hero-note">连接只暴露钱包地址，不动任何资产；签名时钱包会逐笔让你确认。</p>
+        </section>
+
+        <div class="sec-head" id="beasts">
+          <div class="eyebrow">八神兽</div>
+          <h2>四方守护 · 四灵镇场</h2>
+          <p>每张 FNFT 都是八神兽之一，属性与稀有度在 Mint 前已定死并公开。五爪金龙与凤凰为神话级，全网共 10 张。</p>
+        </div>
+        <div class="showcase" aria-label="神兽展示">
+          <figure><img src="nft/bases/qinglong.jpg" alt="青龙"><figcaption><span class="bname">青龙</span><span class="brole">东方守护</span></figcaption></figure>
+          <figure><img src="nft/bases/baihu.jpg" alt="白虎"><figcaption><span class="bname">白虎</span><span class="brole">西方守护</span></figcaption></figure>
+          <figure><img src="nft/bases/zhuque.jpg" alt="朱雀"><figcaption><span class="bname">朱雀</span><span class="brole">南方守护</span></figcaption></figure>
+          <figure><img src="nft/bases/xuanwu.jpg" alt="玄武"><figcaption><span class="bname">玄武</span><span class="brole">北方守护</span></figcaption></figure>
+          <figure><img src="nft/bases/qilin.jpg" alt="麒麟"><figcaption><span class="bname">麒麟</span><span class="brole">仁兽</span></figcaption></figure>
+          <figure><img src="nft/bases/pixiu.jpg" alt="貔貅"><figcaption><span class="bname">貔貅</span><span class="brole">招财</span></figcaption></figure>
+          <figure><span class="mythic-tag">神话级</span><img src="nft/bases/jinlong.jpg" alt="五爪金龙"><figcaption><span class="bname">五爪金龙</span><span class="brole">神话 · 共10张</span></figcaption></figure>
+          <figure><span class="mythic-tag">神话级</span><img src="nft/bases/fenghuang.jpg" alt="凤凰"><figcaption><span class="bname">凤凰</span><span class="brole">神话 · 共10张</span></figcaption></figure>
+        </div>
+
+        <div class="flow" aria-label="项目闭环">
+          <div class="step"><div class="k">第一步 · 币</div><div class="v">FIST</div><div class="d">固定 100 万枚，无增发、无黑名单、无交易税</div></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="step"><div class="k">第二步 · DApp</div><div class="v">本页面</div><div class="d">连钱包、授权、Mint，一页走完</div></div>
+          <div class="arrow" aria-hidden="true">→</div>
+          <div class="step"><div class="k">第三步 · NFT</div><div class="v">FNFT</div><div class="d">上限 1000 张，质押产币、随时间进化</div></div>
+        </div>
+
+        <div class="sec-head" id="mintPanel">
+          <div class="eyebrow">铸造</div>
+          <h2>Mint 面板</h2>
+          <p id="panelSub">连接 MetaMask 后读真实测试网余额，Mint 真正上链。</p>
+        </div>
+        <section class="card" aria-label="Mint 面板">
+          <div class="mint-grid">
+            <div class="supply">
+              <div class="stat-k" style="font-size:13px;color:var(--faint);font-weight:700;letter-spacing:.18em">已铸造 · 链上实时读取</div>
+              <div class="supply-big"><span class="now" id="minted">0</span><span class="of">/ 1000 张</span></div>
+              <div class="row"><span>铸造进度</span><span>上限 <b>1000</b> 张 · 铸满即停</span></div>
+              <div class="bar" role="progressbar" aria-label="已 Mint 进度" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" id="supplyBarWrap">
+                <i id="supplyBar"></i>
+              </div>
+              <p class="supply-note">编号顺序即开奖顺序：Mint 前不知道会抽到哪只神兽、哪档稀有度。进度数字直接读 FNFT 合约 totalSupply。</p>
+            </div>
+            <div>
+              <div class="wallet">
+                <div class="avatar" aria-hidden="true">拳</div>
+                <div class="who">
+                  <div class="addr mono" id="walletAddr">钱包未连接</div>
+                  <div class="net" id="walletNet">点右上角「连接钱包」开始</div>
+                </div>
+              </div>
+              <div class="stats">
+                <div class="stat"><div class="k">我的 FIST 余额</div><div class="v amber"><span id="balance">—</span> <small>FIST</small></div></div>
+                <div class="stat"><div class="k">Mint 价格</div><div class="v">100 <small>FIST / 张</small></div></div>
+                <div class="stat"><div class="k">我持有的 FNFT</div><div class="v violet"><span id="myCount">—</span> <small>张</small></div></div>
+                <div class="stat"><div class="k">还能 Mint</div><div class="v"><span id="canMint">—</span> <small>张</small></div></div>
+              </div>
+              <button class="btn btn-mint" id="mintBtn" type="button" disabled>花 100 FIST · Mint 一张 FNFT</button>
+              <div style="display:none">
+                <button id="connectBtn" type="button">连接钱包</button>
+                <button id="faucetBtn" type="button">领演示 FIST</button>
+                <button id="resetBtn" type="button">重置演示</button>
+              </div>
+              <p class="hint" id="mintHint">先连接钱包，Mint 按钮才会亮。</p>
+              <div class="log"><div class="k">状态提示</div><ul id="logList" aria-live="polite"></ul></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="sec-head">
+          <div class="eyebrow">为什么持有</div>
+          <h2>不是一张图，是一台会产币、会进化的链上资产</h2>
+        </div>
+        <section class="card" aria-label="为什么持有 FNFT">
+          <div class="value-grid" style="margin-top:0">
+            <div class="value-item"><div class="big">10 FIST/天</div><div class="t">质押产币</div><div class="d">每张 FNFT 质押每天产 10 FIST，按秒累计、随时领取。Mint 成本 100 FIST，质押 10 天产出即覆盖成本，之后持续产出。奖励池 100,000 FIST 预先注入合约，无管理员提款后门。</div></div>
+            <div class="value-item"><div class="big">5 级进化</div><div class="t">越持有越稀有</div><div class="d">累计质押时长决定等级：青铜 → 白银（1 小时）→ 黄金（1 天）→ 钻石（7 天）→ 传奇（30 天）。老持有者的 NFT 等级更高，二级市场辨识度更强。</div></div>
+            <div class="value-item"><div class="big">1000 张封顶</div><div class="t">总量写死在合约</div><div class="d">FNFT 上限 1000 张，合约无增发入口。FIST 固定 100 万枚，无增发、无黑名单、无交易税。稀缺性由代码保证，不靠承诺。</div></div>
+            <div class="value-item"><div class="big">自带 Swap</div><div class="t">流动性闭环</div><div class="d">FistSwap 兑换池链上运行，FIST 与 BNB 随时兑换，0.3% 手续费归流动性提供者。产出的 FIST 有真实去处，不是只能看不能动的积分。</div></div>
+          </div>
+        </section>
+
+        <div class="sec-head">
+          <div class="eyebrow">稀有度</div>
+          <h2>五档分布，Mint 前已定死</h2>
+          <p>每张的属性与稀有度预先定死并公开，抽到什么全靠运气，没有后台暗改。条长与占比真实对应。</p>
+        </div>
+        <section class="card" aria-label="稀有度分布">
+          <div class="rarity-row"><span class="name">普通</span><div class="track"><div class="fill" style="width:55%;background:#a89a7d"></div></div><span class="num">550 张 · 55%</span></div>
+          <div class="rarity-row"><span class="name">稀有</span><div class="track"><div class="fill" style="width:28%;background:#5db9e8"></div></div><span class="num">280 张 · 28%</span></div>
+          <div class="rarity-row"><span class="name">史诗</span><div class="track"><div class="fill" style="width:12%;background:#b48ae0"></div></div><span class="num">120 张 · 12%</span></div>
+          <div class="rarity-row"><span class="name">传说</span><div class="track"><div class="fill" style="width:4%;background:#f0b90b"></div></div><span class="num">40 张 · 4%</span></div>
+          <div class="rarity-row"><span class="name">神话</span><div class="track"><div class="fill" style="width:1%;background:#e4572e"></div></div><span class="num">10 张 · 1%</span></div>
+          <p class="hint">神话级只有五爪金龙与凤凰共 10 张，占总量 1%。</p>
+        </section>
+
+        <div class="sec-head">
+          <div class="eyebrow">进化之路</div>
+          <h2>质押越久，等级越高</h2>
+          <p>等级按累计质押时长计算，徽章实时叠在 NFT 图上，赎回不清空累计时长。</p>
+        </div>
+        <section class="card" aria-label="进化之路">
+          <div class="evo">
+            <div class="evo-step"><div class="evo-dot" style="border:2px solid #b0793f;color:#d8a05e">铜</div><div><div class="lv">Lv.1 青铜</div><div class="need">Mint 即得 · 起点</div></div></div>
+            <div class="evo-step"><div class="evo-dot" style="border:2px solid #c0c8d8;color:#dbe2ef">银</div><div><div class="lv">Lv.2 白银</div><div class="need">累计质押 1 小时</div></div></div>
+            <div class="evo-step"><div class="evo-dot" style="border:2px solid #f0b90b;color:#f5c542">金</div><div><div class="lv">Lv.3 黄金</div><div class="need">累计质押 1 天</div></div></div>
+            <div class="evo-step"><div class="evo-dot" style="border:2px solid #6ee7ff;color:#8fecff">钻</div><div><div class="lv">Lv.4 钻石</div><div class="need">累计质押 7 天</div></div></div>
+            <div class="evo-step"><div class="evo-dot" style="border:2px solid #ff5ee1;color:#ff8ae8">传</div><div><div class="lv">Lv.5 传奇</div><div class="need">累计质押 30 天 · 满级</div></div></div>
+          </div>
+        </section>
+
+        <div class="sec-head">
+          <div class="eyebrow">路线图</div>
+          <h2>已经上链的，和下一步</h2>
+        </div>
+        <section class="card" aria-label="路线图">
+          <ul class="roadmap">
+            <li><span class="phase done">已完成</span><span>FIST 代币 + FNFT 合约部署，1000 张国潮神兽图片与元数据上链指向</span></li>
+            <li><span class="phase done">已完成</span><span>NFT 质押产币、动态进化、FistSwap 兑换池，全部链上运行</span></li>
+            <li><span class="phase">下一步</span><span>二级市场挂单交易，传奇等级持有者权益</span></li>
+            <li><span class="phase">规划中</span><span>社区治理投票、持有者专属活动、实物周边兑换</span></li>
+          </ul>
+          <p class="hint">当前为 BSC 测试网版本，无真实价值。正式发行前会另行公布合约与规则，请勿向任何地址转入真实资产。</p>
+        </section>
+      </div>
+
+      <div class="page" id="page-nft">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">我的收藏</div>
+            <h2>我的 NFT</h2>
+            <p>每张显示的是国潮神兽真图，与 NFT 元数据指向的图片一致，钱包和市场里也是这一张。等级徽章按累计质押时长进化：青铜 → 白银（1 小时）→ 黄金（1 天）→ 钻石（7 天）→ 传奇（30 天）。</p>
+          </div>
+          <div class="head-actions">
+            <span class="count" id="galleryCount">连接钱包后显示</span>
+            <button class="btn btn-ghost btn-auto js-connect" type="button">连接钱包</button>
+          </div>
+        </div>
+        <section class="card" aria-label="我的 NFT">
+          <div class="nfts" id="nftGrid"></div>
+          <div class="empty" id="emptyState">
+            <div class="big">FNFT</div>
+            <p>这里还空着。连接钱包、点一次 Mint，你的第一张 FNFT 就会出现在这里。</p>
+            <div class="empty-actions">
+              <button class="btn btn-mint js-connect" type="button">连接钱包</button>
+              <button class="btn btn-ghost" type="button" data-goto="mint">去 Mint</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="page" id="page-staking">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">质押产币</div>
+            <h2>NFT 质押产 FIST</h2>
+            <p>质押 1 张 FNFT，每天产 10 FIST，按秒累计。奖励池 100,000 FIST，产完为止；随时可领收益、随时赎回 NFT。质押合约没有管理员后门。</p>
+          </div>
+          <div class="head-actions">
+            <span class="count" id="stakeCount">未连接钱包</span>
+            <button class="btn btn-ghost btn-auto js-connect" type="button">连接钱包</button>
+          </div>
+        </div>
+        <section class="card" aria-label="NFT 质押产 FIST">
+          <div class="stake-hero">
+            <div class="stat"><div class="k">待领收益 · 按秒跳动</div><div class="v amber"><span id="pendingReward">—</span> <small>FIST</small></div></div>
+            <div class="stat"><div class="k">我的日产</div><div class="v amber"><span id="dailyYield">—</span> <small>FIST/天</small></div></div>
+            <div class="stat"><div class="k">奖励池可撑</div><div class="v"><span id="poolDays">—</span> <small>天</small></div></div>
+          </div>
+          <div class="pool-bar-wrap">
+            <div class="row"><span>奖励池剩余（链上读取）</span><span><b id="rewardPool" style="color:var(--gold)">—</b> / 100,000 FIST</span></div>
+            <div class="bar" aria-hidden="true"><i id="poolBarFill"></i></div>
+          </div>
+          <div class="data-stats cols3">
+            <div class="stat"><div class="k">我质押中</div><div class="v violet"><span id="myStaked">—</span> <small>张</small></div></div>
+            <div class="stat"><div class="k">全网质押</div><div class="v"><span id="totalStaked">—</span> <small>张</small></div></div>
+            <div class="stat"><div class="k">单张日产</div><div class="v">10 <small>FIST/天</small></div></div>
+          </div>
+          <div id="stakeActions" style="margin-top:20px"></div>
+          <div class="btn-row">
+            <button class="btn btn-mint" id="claimBtn" type="button" disabled>领取收益</button>
+            <button class="btn btn-ghost" id="refreshStakeBtn" type="button">刷新数据</button>
+          </div>
+          <p class="hint" id="stakeHint">先连接钱包，再质押你的 FNFT。</p>
+        </section>
+      </div>
+
+      <div class="page" id="page-swap">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">兑换池</div>
+            <h2>FistSwap 兑换</h2>
+            <p>FIST ⇄ tBNB 恒定乘积兑换池，手续费 0.3% 归 LP。价格由池子比例决定，兑换前看清价格影响与最少收到。</p>
+          </div>
+          <div class="head-actions">
+            <span class="count" id="poolPrice">读取池子中…</span>
+            <button class="btn btn-ghost btn-auto js-connect" type="button">连接钱包</button>
+          </div>
+        </div>
+        <section class="card" aria-label="FistSwap 兑换">
+          <div class="data-stats" style="margin-top:0">
+            <div class="stat"><div class="k">池中 FIST</div><div class="v amber"><span id="poolFist">—</span></div></div>
+            <div class="stat"><div class="k">池中 tBNB</div><div class="v"><span id="poolBnb">—</span></div></div>
+            <div class="stat"><div class="k">我的 LP 份额</div><div class="v violet"><span id="myShares">—</span></div></div>
+            <div class="stat"><div class="k">占池比例</div><div class="v"><span id="mySharePct">—</span></div></div>
+          </div>
+          <p class="source-note" style="margin-top:12px">池子储备与份额<b>链上实时读取</b>；池子储备未连钱包也能看；输入金额报价与兑换需先连接钱包。</p>
+
+          <div class="swap-box">
+            <div class="swap-side">
+              <div class="side-head"><b id="swapFromLabel">卖出 tBNB</b><span class="hint" style="margin:0" id="swapBalance">余额 —</span></div>
+              <div class="swap-amount-row">
+                <input id="swapAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="0.0" aria-label="兑换金额">
+                <button class="btn btn-ghost btn-auto" id="swapMaxBtn" type="button">MAX</button>
+              </div>
+            </div>
+            <div class="swap-dir"><button class="btn btn-ghost" id="swapDirBtn" type="button" aria-label="切换兑换方向">⇅ 切换方向</button></div>
+            <div class="swap-side">
+              <div class="side-head"><b id="swapToLabel">买入 FIST</b><span class="hint" style="margin:0">预计到账</span></div>
+              <div class="swap-out" id="swapOut">—</div>
+            </div>
+            <div class="quote-detail" aria-label="报价明细">
+              <div class="qrow"><span>兑换率</span><b id="swapRate">—</b></div>
+              <div class="qrow"><span>价格影响</span><b id="swapImpact">—</b></div>
+              <div class="qrow"><span>手续费（0.3%）</span><b id="swapFee">—</b></div>
+              <div class="qrow"><span>最少收到（滑点保护）</span><b id="swapMin">—</b></div>
+              <div class="qrow"><span>滑点容忍</span>
+                <span>
+                  <button class="btn btn-ghost slip-btn" type="button" data-slip="0.5">0.5%</button><button class="btn btn-ghost slip-btn" type="button" data-slip="1">1%</button><button class="btn btn-ghost slip-btn" type="button" data-slip="3">3%</button>
+                </span>
+              </div>
+            </div>
+            <button class="btn btn-mint" id="swapBtn" type="button" disabled style="margin-top:16px">连接钱包后兑换</button>
+            <p class="hint" id="swapQuote">输入金额看报价。</p>
+          </div>
+
+          <div class="sub-sec">
+            <h3>流动性</h3>
+            <p class="sub">按当前池子比例同时存入 FIST 和 tBNB，成为 LP 赚 0.3% 手续费。价格波动会带来无常损失。</p>
+            <div style="display:grid;gap:12px;margin-top:16px;max-width:680px">
+              <input id="liqFist" type="number" min="0" step="any" inputmode="decimal" placeholder="存入 FIST 数量" aria-label="存入 FIST 数量">
+              <input id="liqBnb" type="number" min="0" step="any" inputmode="decimal" placeholder="存入 tBNB 数量" aria-label="存入 tBNB 数量">
+              <p class="hint" id="liqHint" style="text-align:left;margin:0">填一边，另一边按池子比例自动算。</p>
+              <button class="btn btn-ghost" id="addLiqBtn" type="button" disabled>添加流动性</button>
+            </div>
+            <div class="btn-row" style="max-width:680px">
+              <button class="btn btn-ghost" id="removeLiqBtn" type="button" disabled>赎回全部 LP</button>
+              <button class="btn btn-ghost" id="refreshPoolBtn" type="button">刷新池子</button>
+            </div>
+          </div>
+
+          <div class="sub-sec">
+            <h3>最近兑换</h3>
+            <p class="sub">读兑换池链上事件，最新在前。</p>
+            <ul class="rank" id="swapHistory"><li><span class="who">读取中…</span></li></ul>
+          </div>
+        </section>
+      </div>
+
+      <div class="page page-wide" id="page-data">
+        <div class="page-head">
+          <div>
+            <div class="eyebrow">全网数据</div>
+            <h2>全网画廊</h2>
+            <p>所有已 Mint 的 FNFT 都在这里，显示每张的国潮神兽真图，等级按累计质押时长实时进化。数据直接读链上合约与质押事件，<strong style="color:var(--jade)">不连钱包也能看</strong>。</p>
+          </div>
+          <div class="head-actions">
+            <span class="count" id="allCount">正在从 BSC 测试网读取…</span>
+            <button class="btn btn-ghost btn-auto js-connect" type="button">连接钱包</button>
+          </div>
+        </div>
+        <section class="card data-panel" aria-label="全网数据与 NFT 画廊">
+          <div class="data-stats" style="margin-top:0">
+            <div class="stat"><div class="k">已 Mint</div><div class="v violet"><span id="statMinted">—</span> <small>/ 1000 张</small></div></div>
+            <div class="stat"><div class="k">合约已收 FIST</div><div class="v amber"><span id="statCollected">—</span> <small>FIST</small></div></div>
+            <div class="stat"><div class="k">持有人数</div><div class="v"><span id="statHolders">—</span> <small>个地址</small></div></div>
+            <div class="stat"><div class="k">剩余可 Mint</div><div class="v"><span id="statLeft">—</span> <small>张</small></div></div>
+          </div>
+          <p class="source-note" style="margin-top:12px">以上数字<b>链上读取</b>（FNFT totalSupply / ownerOf / 合约 FIST 余额），公开只读，不签名、不花 Gas。</p>
+          <div class="nfts" id="allGrid"></div>
+          <div class="empty" id="allEmpty" style="display:none">
+            <div class="big">FNFT</div>
+            <p>链上还没有人 Mint。连接钱包点一次 Mint，第一张就会出现在这里。</p>
+          </div>
+          <div class="refresh-row">
+            <button class="btn btn-ghost" id="refreshAllBtn" type="button">刷新链上数据</button>
+            <span class="hint" id="allHint" style="margin:0">公开只读，不签名、不花 Gas。</span>
+          </div>
+        </section>
+
+        <div class="below">
+          <section class="card" aria-label="合约参数">
+            <h2>合约参数</h2>
+            <p class="sub">四个合约都在 BSC 测试网，地址可复制核对。</p>
+            <table class="spec">
+              <tr><th>币</th><td>FIST（Fist Test Token）· ERC-20</td></tr>
+              <tr><th>币总量</th><td>固定 1,000,000 枚，无增发、无黑名单、无税</td></tr>
+              <tr><th>NFT</th><td>FNFT（Fist Test NFT）· ERC-721</td></tr>
+              <tr><th>NFT 上限</th><td>1,000 张，Mint 满即停</td></tr>
+              <tr><th>Mint 价格</th><td>100 FIST / 张，先授权（approve）再 Mint</td></tr>
+              <tr><th>网络</th><td>BSC 测试网（chainId 97）</td></tr>
+              <tr><th>FIST 合约地址</th><td class="mono" id="fistAddrCell">0x3e2374014f2b9bb022cb1fdb84f49c515b6ec186</td></tr>
+              <tr><th>质押</th><td>质押 FNFT 每天产 10 FIST / 张，奖励池 100,000 FIST</td></tr>
+              <tr><th>FNFT 合约地址</th><td class="mono" id="fnftAddrCell">0x21f1cda029b3d03cc085e0b82ed2cd3b1e3c62ce</td></tr>
+              <tr><th>质押合约地址</th><td class="mono">0xb2e16811943bd8367c79e133b368e4e593cb4da6</td></tr>
+              <tr><th>Swap</th><td>FIST / tBNB 恒定乘积池，手续费 0.3% 归 LP</td></tr>
+              <tr><th>兑换池地址</th><td class="mono">0x401f282523d76e5dbe7758fa2368c6729cecfa88</td></tr>
+            </table>
+          </section>
+
+          <section class="card" aria-label="FNFT 持有人排行榜">
+            <h2>持有人排行榜</h2>
+            <p class="sub">按持有 FNFT 张数排名，条长与张数成正比，读链上 ownerOf 实时统计。</p>
+            <ol class="rank" id="rankList"></ol>
+            <p class="hint" id="rankHint" style="text-align:left">正在读取…</p>
+          </section>
+        </div>
+      </div>
+
+      <div class="warn">
+        <b>测试网版本。</b>FIST 和 FNFT 在 BSC 测试网运行，没有真实价值，也不承诺任何收益。<b>不要往测试网地址转真钱；任何网页向你要助记词或私钥都是骗局，这个页面永远不会要。</b>
+      </div>
+
+      <footer>FIST → DApp → FNFT · BSC 测试网链上模式<br />国潮神兽 · 全球限量 1000 张</footer>
+    </main>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <nav class="tabbar" aria-label="主导航"><div class="tabbar-inner">
+      <button class="tab active" type="button" data-page="mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h3.2a1.8 1.8 0 0 1 0 3.6H9.8a1.8 1.8 0 0 0 0 3.6h3.4"/></svg><span>Mint</span></button>
+      <button class="tab" type="button" data-page="nft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-9 9"/></svg><span>我的 NFT</span></button>
+      <button class="tab" type="button" data-page="staking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>质押</span></button>
+      <button class="tab" type="button" data-page="swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/></svg><span>Swap</span></button>
+      <button class="tab" type="button" data-page="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>数据</span></button>
+    </div></nav>
+    <script>
+      "use strict";
+      /* ============================================================
+         配置：合约部署到 BSC 测试网后，把两个地址填到这里，
+         页面自动从演示模式切到真实链上模式。
+         Mint 价格 100 FIST 须与部署 FistNFT 时传入的 priceInFist 一致。
+         ============================================================ */
+      var FIST_ADDRESS = "0x3e2374014f2b9bb022cb1fdb84f49c515b6ec186";   // 例："0x1234...abcd"
+      var FNFT_ADDRESS = "0x21f1cda029b3d03cc085e0b82ed2cd3b1e3c62ce";   // 例："0x5678...ef01"
+      var POOL_ADDRESS = "0x401f282523d76e5dbe7758fa2368c6729cecfa88";
+      var STAKING_ADDRESS = "0xb2e16811943bd8367c79e133b368e4e593cb4da6";
+      var MINT_PRICE = 100;            // FIST / 张
+      var MAX_SUPPLY = 1000;
+      var BSC_HEX = "0x61";    // 97
+
+      function isAddr(a) { return /^0x[0-9a-fA-F]{40}$/.test(a || ""); }
+      var ONCHAIN = isAddr(FIST_ADDRESS) && isAddr(FNFT_ADDRESS);
+
+      /* ---------------- 状态 ---------------- */
+      var state = {
+        connected: false,
+        account: null,
+        balance: null,        // FIST 数量（普通数字）
+        minted: 0,            // 全网已 Mint
+        myNfts: [],           // tokenId 数组
+        busy: false
+      };
+      // 演示账本
+      var demo = { balance: 1000, minted: 0, myNfts: [], connected: false };
+
+      /* ---------------- DOM ---------------- */
+      function $(id) { return document.getElementById(id); }
+      var els = {
+        badge: $("modeBadge"), modeText: $("modeText"), panelSub: $("panelSub"),
+        addr: $("walletAddr"), net: $("walletNet"),
+        balance: $("balance"), myCount: $("myCount"), canMint: $("canMint"),
+        minted: $("minted"), bar: $("supplyBar"), barWrap: $("supplyBarWrap"),
+        connectBtn: $("connectBtn"), mintBtn: $("mintBtn"),
+        faucetBtn: $("faucetBtn"), resetBtn: $("resetBtn"),
+        hint: $("mintHint"), log: $("logList"),
+        grid: $("nftGrid"), empty: $("emptyState"), galleryCount: $("galleryCount")
+      };
+
+      function fmt(n) {
+        if (n === null || n === undefined || isNaN(n)) return "—";
+        return n.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+      }
+      function shortAddr(a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : ""; }
+
+      function log(msg, kind) {
+        var li = document.createElement("li");
+        if (kind) li.className = kind;
+        var t = document.createElement("time");
+        var d = new Date();
+        t.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+          .map(function (x) { return String(x).padStart(2, "0"); }).join(":");
+        var span = document.createElement("span");
+        span.innerHTML = msg;
+        li.appendChild(t); li.appendChild(span);
+        els.log.insertBefore(li, els.log.firstChild);
+        while (els.log.children.length > 30) els.log.removeChild(els.log.lastChild);
+        var t = $("toast");
+        if (t) {
+          t.innerHTML = msg;
+          t.className = "toast show" + (kind ? " " + kind : "");
+          clearTimeout(t._timer);
+          t._timer = setTimeout(function () { t.className = "toast"; }, 4200);
+        }
+      }
+
+      /* ---------------- NFT 图案（按编号生成） ---------------- */
+      function hashId(id) {
+        var h = 2166136261;
+        var s = "FNFT-" + id;
+        for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return (h >>> 0);
+      }
+      /* 动态进化：累计质押时长决定等级，图案随等级变 */
+      var TIERS = [
+        { name: "青铜", need: 0, frame: "#b0793f", glow: 0 },
+        { name: "白银", need: 3600, frame: "#c0c8d8", glow: 1 },
+        { name: "黄金", need: 86400, frame: "#f0b90b", glow: 2 },
+        { name: "钻石", need: 604800, frame: "#6ee7ff", glow: 3 },
+        { name: "传奇", need: 2592000, frame: "#ff5ee1", glow: 4 }
+      ];
+      var stakeSeconds = {}; // tokenId -> 累计质押秒数（读链上事件）
+      function tierOf(id) {
+        var sec = stakeSeconds[id] || 0, t = 0;
+        for (var i = 0; i < TIERS.length; i++) if (sec >= TIERS[i].need) t = i;
+        return t;
+      }
+      function fmtDuration(sec) {
+        if (sec < 3600) return Math.floor(sec / 60) + " 分钟";
+        if (sec < 86400) return (sec / 3600).toFixed(1) + " 小时";
+        return (sec / 86400).toFixed(1) + " 天";
+      }
+      function tierLabel(id) {
+        var t = tierOf(id), sec = stakeSeconds[id] || 0;
+        var next = t < TIERS.length - 1
+          ? " · 距" + TIERS[t + 1].name + "还差 " + fmtDuration(TIERS[t + 1].need - sec) : " · 已满级";
+        return "Lv." + (t + 1) + " " + TIERS[t].name + " · 累计质押 " + fmtDuration(sec) + next;
+      }
+      function nftArt(id) {
+        var tier = TIERS[tierOf(id)];
+        var num = String(id).padStart(4, "0");
+        return '<div class="art-wrap"><img class="art" src="nft/images/' + id + '.jpg" ' +
+          'alt="FNFT #' + num + ' 国潮神兽" loading="lazy" ' +
+          'style="box-shadow: inset 0 0 0 ' + (3 + tier.glow * 2) + 'px ' + tier.frame + '">' +
+          '<span class="evo-badge" style="color:' + tier.frame + '">Lv.' + (tierOf(id) + 1) + ' ' + tier.name +
+          (tier.glow ? ' ' + "★".repeat(tier.glow) : '') + '</span></div>';
+      }
+
+      function renderNfts() {
+        els.grid.innerHTML = "";
+        state.myNfts.forEach(function (id) {
+          var card = document.createElement("article");
+          card.className = "nft";
+          card.innerHTML = nftArt(id) +
+            '<div class="meta"><div class="name">FNFT #' + String(id).padStart(3, "0") + '</div>' +
+            '<div class="desc">' + (ONCHAIN ? tierLabel(id) : "演示 Mint · 未上链") + "</div></div>";
+          els.grid.appendChild(card);
+        });
+        els.empty.style.display = state.myNfts.length ? "none" : "";
+        els.galleryCount.innerHTML = state.myNfts.length
+          ? "共 <b>" + state.myNfts.length + "</b> 张" : "还没有 FNFT";
+      }
+
+      function render() {
+        els.balance.textContent = state.connected ? fmt(state.balance) : "—";
+        els.myCount.textContent = state.myNfts.length;
+        els.canMint.textContent = state.connected && state.balance !== null
+          ? Math.max(0, Math.min(Math.floor(state.balance / MINT_PRICE), MAX_SUPPLY - state.minted))
+          : "—";
+        els.minted.textContent = fmt(state.minted);
+        var pct = Math.min(100, state.minted / MAX_SUPPLY * 100);
+        els.bar.style.width = pct + "%";
+        els.barWrap.setAttribute("aria-valuenow", state.minted);
+
+        var soldOut = state.minted >= MAX_SUPPLY;
+        var poor = state.connected && state.balance !== null && state.balance < MINT_PRICE;
+        els.mintBtn.disabled = !state.connected || state.busy || soldOut || poor;
+        els.mintBtn.textContent = state.busy ? "处理中…" :
+          soldOut ? "已 Mint 满 1000 张" :
+          poor ? "FIST 不够 100，先领演示币" :
+          "花 100 FIST · Mint 一张 FNFT";
+        els.hint.textContent = !state.connected
+          ? (ONCHAIN ? "先连接 MetaMask，Mint 按钮才会亮。" : "先连接演示钱包，Mint 按钮才会亮。")
+          : soldOut ? "1000 张已全部 Mint 完。"
+          : poor ? "余额不足 100 FIST。" + (ONCHAIN ? "需要部署方给你转测试 FIST。" : "点「领 1,000 演示 FIST」补上。")
+          : ONCHAIN ? "点 Mint 后钱包会弹两次确认：先授权 100 FIST，再 Mint。"
+          : "演示 Mint 立刻完成：扣 100 FIST，NFT 出现在右边。";
+        renderNfts();
+      }
+
+      /* ============================================================
+         演示模式
+         ============================================================ */
+      function demoConnect() {
+        demo.connected = true;
+        state.connected = true;
+        state.account = "0xDEMO…0001";
+        state.balance = demo.balance;
+        state.minted = demo.minted;
+        state.myNfts = demo.myNfts.slice();
+        els.addr.textContent = "演示钱包 0xDEMO…0001";
+        els.net.innerHTML = '<span class="ok">已连接</span> · 本地演示，不上链';
+        els.connectBtn.textContent = "演示钱包已连接";
+        els.connectBtn.disabled = true;
+        log("演示钱包已连接，初始发放 <b>1,000 FIST</b>（本地模拟）。", "good");
+        render();
+      }
+      function demoMint() {
+        if (demo.balance < MINT_PRICE) { log("余额不足 100 FIST，Mint 失败。", "bad"); return; }
+        if (demo.minted >= MAX_SUPPLY) { log("已 Mint 满 1000 张。", "bad"); return; }
+        state.busy = true; render();
+        setTimeout(function () {
+          demo.balance -= MINT_PRICE;
+          demo.minted += 1;
+          var id = demo.minted;
+          demo.myNfts.push(id);
+          state.balance = demo.balance;
+          state.minted = demo.minted;
+          state.myNfts = demo.myNfts.slice();
+          state.busy = false;
+          log("Mint 成功：<b>FNFT #" + String(id).padStart(3, "0") + "</b> 已进演示钱包，扣 100 FIST，余额 " + fmt(demo.balance) + " FIST。", "good");
+          render();
+        }, 550);
+      }
+
+      /* ============================================================
+         真实链上模式（填入合约地址后启用）
+         原生 window.ethereum + 手写 ABI 编码，无外部依赖。
+         ============================================================ */
+      var SEL = {
+        balanceOf: "0x70a08231",
+        totalSupply: "0x18160ddd",
+        allowance: "0xdd62ed3e",
+        approve: "0x095ea7b3",
+        mint: "0x1249c58b",
+        ownerOf: "0x6352211e",
+        getApproved: "0x081812fc",
+        stake: "0xa694fc3a",
+        unstake: "0x2e17de78",
+        claim: "0x4e71d92d",
+        pendingRewards: "0x31d7a262",
+        stakedCount: "0x90be1863",
+        stakerOf: "0xac86e186",
+        totalStaked: "0x817b1cd2",
+        reserveFist: "0xa7036a11",
+        reserveBnb: "0xaed24cd3",
+        sharesOf: "0xf5eb42dc",
+        quoteBnbToFist: "0xc825f235",
+        quoteFistToBnb: "0xc5853984",
+        swapBnbForFist: "0xc631ec5f",
+        swapFistForBnb: "0xd08d7d97",
+        removeLiquidity: "0x9c8f9f23",
+        addLiquidity: "0x51c6590a",
+        totalShares: "0x3a98ef39"
+      };
+      var TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+
+      function padAddr(a) { return a.toLowerCase().replace(/^0x/, "").padStart(64, "0"); }
+      function padUint(n) { return BigInt(n).toString(16).padStart(64, "0"); }
+      function priceWei() { return BigInt(MINT_PRICE) * (10n ** 18n); }
+      function weiToFist(hex) {
+        var v = BigInt(hex);
+        return Number(v / (10n ** 14n)) / 10000; // 保留 4 位小数
+      }
+      function ethCall(to, data) {
+        return window.ethereum.request({ method: "eth_call", params: [{ to: to, data: data }, "latest"] });
+      }
+      function waitReceipt(hash) {
+        return new Promise(function (resolve, reject) {
+          var tries = 0;
+          (function poll() {
+            window.ethereum.request({ method: "eth_getTransactionReceipt", params: [hash] })
+              .then(function (r) {
+                if (r) { r.status === "0x1" ? resolve(r) : reject(new Error("交易在链上失败（revert）")); }
+                else if (++tries > 90) reject(new Error("等交易确认超时，去区块浏览器查 " + hash));
+                else setTimeout(poll, 2000);
+              })
+              .catch(reject);
+          })();
+        });
+      }
+      function ensureBscTestnet() {
+        return window.ethereum.request({ method: "eth_chainId" }).then(function (cid) {
+          if (cid === BSC_HEX) return;
+          return window.ethereum.request({
+            method: "wallet_switchEthereumChain", params: [{ chainId: BSC_HEX }]
+          }).catch(function (e) {
+            if (e && e.code === 4902) {
+              return window.ethereum.request({
+                method: "wallet_addEthereumChain",
+                params: [{
+                  chainId: BSC_HEX, chainName: "BSC Testnet",
+                  nativeCurrency: { name: "tBNB", symbol: "tBNB", decimals: 18 },
+                  rpcUrls: ["https://data-seed-prebsc-1-s1.bnbchain.org:8545"],
+                  blockExplorerUrls: ["https://testnet.bscscan.com"]
+                }]
+              });
+            }
+            throw e;
+          });
+        });
+      }
+      function refreshOnchain() {
+        return Promise.all([
+          ethCall(FIST_ADDRESS, SEL.balanceOf + padAddr(state.account)),
+          ethCall(FNFT_ADDRESS, SEL.totalSupply),
+          ethCall(FNFT_ADDRESS, SEL.balanceOf + padAddr(state.account))
+        ]).then(function (r) {
+          state.balance = weiToFist(r[0]);
+          state.minted = Number(BigInt(r[1]));
+          return loadMyNftsOnchain(Number(BigInt(r[2])));
+        }).then(render).then(refreshStaking).then(refreshPool);
+      }
+      function loadMyNftsOnchain(count) {
+        if (!count) { state.myNfts = []; return Promise.resolve(); }
+        // 合约无 enumerable，tokenId 从 1 顺序递增：分批查 ownerOf，
+        // 不用 eth_getLogs 从创世块扫（BSC 公共 RPC 会限制日志范围）。
+        var total = state.minted || 0;
+        var owned = [];
+        var chain = Promise.resolve();
+        for (var start = 1; start <= total; start += 25) {
+          (function (fromId) {
+            chain = chain.then(function () {
+              if (owned.length >= count) return null;
+              var ids = [];
+              for (var id = fromId; id < Math.min(fromId + 25, total + 1); id++) ids.push(id);
+              return Promise.all(ids.map(function (id) {
+                return ethCall(FNFT_ADDRESS, SEL.ownerOf + padUint(id))
+                  .then(function (ownerHex) {
+                    return ("0x" + ownerHex.slice(-40)).toLowerCase() === state.account.toLowerCase() ? id : null;
+                  })
+                  .catch(function () { return null; });
+              })).then(function (batch) {
+                batch.forEach(function (x) { if (x !== null) owned.push(x); });
+              });
+            });
+          })(start);
+        }
+        return chain.then(function () {
+          state.myNfts = owned.sort(function (a, b) { return a - b; });
+        }).catch(function () {
+          log("读我的 NFT 列表失败，余额和数量不受影响。", "bad");
+        });
+      }
+      function onchainConnect() {
+        if (!window.ethereum) {
+          log("没检测到 MetaMask。装好钱包插件、或在 MetaMask App 的浏览器里打开本页。", "bad");
+          return Promise.resolve();
+        }
+        state.busy = true; render();
+        return window.ethereum.request({ method: "eth_requestAccounts" })
+          .then(function (accounts) {
+            state.account = accounts[0];
+            return ensureBscTestnet();
+          })
+          .then(function () {
+            state.connected = true;
+            els.addr.textContent = shortAddr(state.account);
+            els.net.innerHTML = '<span class="ok">已连接</span> · BSC 测试网';
+            els.connectBtn.textContent = "钱包已连接 · " + shortAddr(state.account);
+            els.connectBtn.disabled = true;
+            log("MetaMask 已连接 <b>" + shortAddr(state.account) + "</b>，网络已切到 BSC 测试网。", "good");
+            return refreshOnchain();
+          })
+          .catch(function (e) {
+            log("连接失败：" + (e && e.message ? e.message : e), "bad");
+          })
+          .then(function () { state.busy = false; render(); });
+      }
+      function onchainMint() {
+        state.busy = true; render();
+        var price = priceWei();
+        ethCall(FIST_ADDRESS, SEL.allowance + padAddr(state.account) + padAddr(FNFT_ADDRESS))
+          .then(function (allowHex) {
+            if (BigInt(allowHex) >= price) return null;
+            log("第一步：授权 FNFT 合约花 100 FIST，在钱包里确认…");
+            return window.ethereum.request({
+              method: "eth_sendTransaction",
+              params: [{ from: state.account, to: FIST_ADDRESS, data: SEL.approve + padAddr(FNFT_ADDRESS) + padUint(price) }]
+            }).then(waitReceipt).then(function () { log("授权成功。", "good"); });
+          })
+          .then(function () {
+            log("第二步：Mint，在钱包里确认…");
+            return window.ethereum.request({
+              method: "eth_sendTransaction",
+              params: [{ from: state.account, to: FNFT_ADDRESS, data: SEL.mint }]
+            });
+          })
+          .then(waitReceipt)
+          .then(function (receipt) {
+            var mintLog = (receipt.logs || []).filter(function (l) {
+              return l.address.toLowerCase() === FNFT_ADDRESS.toLowerCase() && l.topics[0] === TRANSFER_TOPIC;
+            })[0];
+            var id = mintLog ? Number(BigInt(mintLog.topics[3])) : null;
+            log("Mint 成功" + (id ? "：<b>FNFT #" + String(id).padStart(3, "0") + "</b>" : "") + " 已进你的钱包。", "good");
+            return refreshOnchain();
+          })
+          .catch(function (e) {
+            log("Mint 失败：" + (e && e.message ? e.message : e), "bad");
+          })
+          .then(function () { state.busy = false; render(); });
+      }
+
+
+      /* ---------------- NFT 质押 ---------------- */
+      var stakeState = { myStaked: [], pending: 0 };
+      function fmtFist(v) { return v.toLocaleString("en-US", { maximumFractionDigits: 4 }); }
+      function stakeCard(id, staked) {
+        var t = tierOf(id);
+        var meta = "Lv." + (t + 1) + " " + TIERS[t].name + " · 累计质押 " + fmtDuration(stakeSeconds[id] || 0);
+        if (staked) meta += "<br>产出中 · 10 FIST/天";
+        return '<div class="stake-card"><img src="nft/images/' + id + '.jpg" alt="FNFT #' + id + '" loading="lazy">' +
+          '<div class="info"><div class="name">FNFT #' + String(id).padStart(3, "0") + '</div><div class="meta">' + meta + '</div></div>' +
+          (staked
+            ? '<button class="btn btn-ghost" type="button" data-unstake="' + id + '"' + (state.busy ? " disabled" : "") + '>赎回</button>'
+            : '<button class="btn btn-mint" type="button" data-stake="' + id + '"' + (state.busy ? " disabled" : "") + '>质押</button>') +
+          '</div>';
+      }
+      function renderStaking() {
+        var box = $("stakeActions");
+        if (!state.connected) { $("stakeCount").textContent = "未连接钱包"; box.innerHTML = '<button class="btn btn-mint" type="button" data-connect="1">连接钱包后质押</button>'; return; }
+        $("stakeCount").textContent = "质押中 " + stakeState.myStaked.length + " 张";
+        $("myStaked").textContent = stakeState.myStaked.length;
+        $("dailyYield").textContent = stakeState.myStaked.length * 10;
+        $("pendingReward").textContent = fmtFist(stakeState.pending);
+        $("claimBtn").disabled = state.busy || stakeState.pending <= 0;
+        $("claimBtn").textContent = stakeState.pending > 0 ? "领取 " + fmtFist(stakeState.pending) + " FIST" : "领取收益";
+        var html = "";
+        if (stakeState.myStaked.length) {
+          html += '<div class="stake-sec">质押中 · 产出 FIST</div>';
+          stakeState.myStaked.forEach(function (id) { html += stakeCard(id, true); });
+        }
+        if (state.myNfts.length) {
+          html += '<div class="stake-sec">钱包里 · 可质押</div>';
+          state.myNfts.forEach(function (id) { html += stakeCard(id, false); });
+        }
+        if (!html) html = '<p class="hint">你还没有 FNFT，先去 Mint 页 Mint 一张，再回来质押。</p><button class="btn btn-mint" type="button" data-goto-mint="1">去 Mint</button>';
+        box.innerHTML = html;
+        $("stakeHint").textContent = stakeState.myStaked.length
+          ? "收益按秒累计，待领数字实时跳动；赎回 NFT 不影响已累计收益。"
+          : "点「质押」，MetaMask 会弹两次确认（授权 + 质押）。";
+      }
+      function refreshStaking() {
+        if (!state.connected) { renderStaking(); return Promise.resolve(); }
+        return Promise.all([
+          ethCall(STAKING_ADDRESS, SEL.pendingRewards + padAddr(state.account)),
+          ethCall(FIST_ADDRESS, SEL.balanceOf + padAddr(STAKING_ADDRESS)),
+          ethCall(STAKING_ADDRESS, SEL.totalStaked)
+        ]).then(function (r) {
+          stakeState.pending = weiToFist(r[0]);
+          $("rewardPool").textContent = fmtFist(weiToFist(r[1]));
+          var totalStakedN = Number(BigInt(r[2]));
+          $("totalStaked").textContent = totalStakedN;
+          $("poolDays").textContent = totalStakedN > 0 ? Math.floor(weiToFist(r[1]) / (totalStakedN * 10)).toLocaleString() : "∞";
+          stakeState.pendingAt = Date.now();
+          var total = state.minted || 0, mine = [], chain = Promise.resolve();
+          for (var start = 1; start <= total; start += 25) {
+            (function (fromId) {
+              chain = chain.then(function () {
+                var ids = [];
+                for (var id = fromId; id < Math.min(fromId + 25, total + 1); id++) ids.push(id);
+                return Promise.all(ids.map(function (id) {
+                  return ethCall(STAKING_ADDRESS, SEL.stakerOf + padUint(id))
+                    .then(function (h) { return ("0x" + h.slice(-40)).toLowerCase() === state.account.toLowerCase() ? id : null; })
+                    .catch(function () { return null; });
+                })).then(function (batch) { batch.forEach(function (x) { if (x !== null) mine.push(x); }); });
+              });
+            })(start);
+          }
+          return chain.then(function () { stakeState.myStaked = mine.sort(function (a, b) { return a - b; }); });
+        }).then(renderStaking).catch(function () { log("读质押数据失败，稍后刷新。", "bad"); });
+      }
+      function sendTx(to, data) {
+        return window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: state.account, to: to, data: data }] }).then(waitReceipt);
+      }
+      function stakeNft(id) {
+        state.busy = true; render(); renderStaking();
+        ethCall(FNFT_ADDRESS, SEL.getApproved + padUint(id)).then(function (h) {
+          if (("0x" + h.slice(-40)).toLowerCase() === STAKING_ADDRESS.toLowerCase()) return null;
+          log("第一步：授权质押合约转移 FNFT #" + id + "，在钱包里确认…");
+          return sendTx(FNFT_ADDRESS, SEL.approve + padAddr(STAKING_ADDRESS) + padUint(id));
+        }).then(function () {
+          log("第二步：质押 FNFT #" + id + "，在钱包里确认…");
+          return sendTx(STAKING_ADDRESS, SEL.stake + padUint(id));
+        }).then(function () {
+          log("质押成功：<b>FNFT #" + String(id).padStart(3, "0") + "</b> 开始每天产 10 FIST。", "good");
+          return refreshOnchain();
+        }).catch(function (e) { log("质押失败：" + (e && e.message ? e.message : e), "bad"); })
+        .then(function () { state.busy = false; render(); return refreshStaking(); });
+      }
+      function unstakeNft(id) {
+        state.busy = true; render(); renderStaking();
+        sendTx(STAKING_ADDRESS, SEL.unstake + padUint(id)).then(function () {
+          log("赎回成功：<b>FNFT #" + String(id).padStart(3, "0") + "</b> 已回钱包，已累计收益保留可领。", "good");
+          return refreshOnchain();
+        }).catch(function (e) { log("赎回失败：" + (e && e.message ? e.message : e), "bad"); })
+        .then(function () { state.busy = false; render(); return refreshStaking(); });
+      }
+      function claimRewards() {
+        state.busy = true; render(); renderStaking();
+        sendTx(STAKING_ADDRESS, SEL.claim).then(function () {
+          log("收益已领取到钱包。", "good");
+          return refreshOnchain();
+        }).catch(function (e) { log("领取失败：" + (e && e.message ? e.message : e), "bad"); })
+        .then(function () { state.busy = false; render(); return refreshStaking(); });
+      }
+
+
+      setInterval(function () {
+        if (!state.connected || !stakeState.myStaked.length || !stakeState.pendingAt) return;
+        var live = stakeState.pending + stakeState.myStaked.length * 10 * (Date.now() - stakeState.pendingAt) / 86400000;
+        $("pendingReward").textContent = fmtFist(live);
+        if (!state.busy) { $("claimBtn").disabled = live <= 0; $("claimBtn").textContent = "领取 " + fmtFist(live) + " FIST"; }
+      }, 1000);
+
+      /* ---------------- FistSwap 兑换 ---------------- */
+      var swapState = { bnbToFist: true, quoteOut: null, myShares: 0n, slip: 1,
+                        reserveFist: 0, reserveBnb: 0, balFist: null, balBnb: null };
+      function parseAmount(v) {
+        try { var n = Number(v); if (!(n > 0)) return null; return BigInt(Math.floor(n * 1e6)) * (10n ** 12n); }
+        catch (e) { return null; }
+      }
+      function fmtNum(v, d) { return v.toLocaleString("en-US", { maximumFractionDigits: d == null ? 6 : d }); }
+      function refreshPool() {
+        var calls = [rpcCall(POOL_ADDRESS, SEL.reserveFist), rpcCall(POOL_ADDRESS, SEL.reserveBnb),
+                     rpcCall(POOL_ADDRESS, SEL.totalShares)];
+        if (state.connected) {
+          calls.push(ethCall(POOL_ADDRESS, SEL.sharesOf + padAddr(state.account)));
+          calls.push(ethCall(FIST_ADDRESS, SEL.balanceOf + padAddr(state.account)));
+          calls.push(window.ethereum.request({ method: "eth_getBalance", params: [state.account, "latest"] }));
+        }
+        return Promise.all(calls).then(function (r) {
+          swapState.reserveFist = weiToFist(r[0]);
+          swapState.reserveBnb = weiToFist(r[1]);
+          var totalShares = weiToFist(r[2]);
+          $("poolFist").textContent = fmtNum(swapState.reserveFist, 2);
+          $("poolBnb").textContent = fmtNum(swapState.reserveBnb, 6);
+          $("poolPrice").textContent = swapState.reserveBnb > 0
+            ? "1 tBNB ≈ " + fmtNum(swapState.reserveFist / swapState.reserveBnb, 0) + " FIST" : "池子为空";
+          if (r[3]) {
+            swapState.myShares = BigInt(r[3]);
+            var mine = weiToFist(r[3]);
+            $("myShares").textContent = fmtNum(mine, 4);
+            $("mySharePct").textContent = totalShares > 0 ? (mine / totalShares * 100).toFixed(2) + "%" : "—";
+            $("removeLiqBtn").disabled = state.busy || swapState.myShares === 0n;
+            swapState.balFist = weiToFist(r[4]);
+            swapState.balBnb = weiToFist(r[5]);
+          }
+          updateSwapLabels();
+          updateQuote();
+          loadSwapHistory();
+        }).catch(function () { $("poolPrice").textContent = "池子读取失败，点刷新重试"; });
+      }
+      function updateSwapLabels() {
+        $("swapFromLabel").textContent = swapState.bnbToFist ? "卖出 tBNB" : "卖出 FIST";
+        $("swapToLabel").textContent = swapState.bnbToFist ? "买入 FIST" : "买入 tBNB";
+        var bal = swapState.bnbToFist ? swapState.balBnb : swapState.balFist;
+        $("swapBalance").textContent = state.connected && bal != null
+          ? "余额 " + fmtNum(bal, swapState.bnbToFist ? 6 : 2) + (swapState.bnbToFist ? " tBNB" : " FIST")
+          : "余额 —";
+        $("swapBtn").textContent = state.connected ? "兑换" : "连接钱包后兑换";
+        $("addLiqBtn").disabled = !state.connected || state.busy;
+        document.querySelectorAll(".slip-btn").forEach(function (b) {
+          var on = Number(b.dataset.slip) === swapState.slip;
+          b.style.background = on ? "var(--blue)" : "";
+          b.style.color = on ? "#fff" : "";
+        });
+      }
+      function updateQuote() {
+        var amt = parseAmount($("swapAmount").value);
+        swapState.quoteOut = null;
+        $("swapBtn").disabled = true;
+        ["swapOut","swapRate","swapImpact","swapFee","swapMin"].forEach(function (id) { $(id).textContent = "—"; });
+        if (!amt) { $("swapQuote").textContent = state.connected ? "输入金额看报价。" : "先连接钱包，再输入金额。"; return; }
+        if (!window.ethereum) { $("swapQuote").textContent = "先连接钱包，才能读报价。"; return; }
+        var amtNum = Number($("swapAmount").value);
+        var data = (swapState.bnbToFist ? SEL.quoteBnbToFist : SEL.quoteFistToBnb) + padUint(amt);
+        ethCall(POOL_ADDRESS, data).then(function (h) {
+          swapState.quoteOut = BigInt(h);
+          var out = weiToFist(h);
+          var inSym = swapState.bnbToFist ? "tBNB" : "FIST";
+          var outSym = swapState.bnbToFist ? "FIST" : "tBNB";
+          $("swapOut").textContent = fmtNum(out, swapState.bnbToFist ? 2 : 6) + " " + outSym;
+          $("swapRate").textContent = "1 " + inSym + " ≈ " + fmtNum(out / amtNum, swapState.bnbToFist ? 0 : 8) + " " + outSym;
+          var spot = swapState.bnbToFist
+            ? amtNum * swapState.reserveFist / swapState.reserveBnb
+            : amtNum * swapState.reserveBnb / swapState.reserveFist;
+          var impact = spot > 0 ? Math.max(0, (1 - out / spot) * 100) : 0;
+          var impEl = $("swapImpact");
+          impEl.textContent = impact.toFixed(2) + "%" + (impact > 5 ? "（很大，慎重）" : impact > 1 ? "（偏大）" : "");
+          impEl.style.color = impact > 5 ? "var(--red)" : impact > 1 ? "var(--amber)" : "var(--text)";
+          $("swapFee").textContent = fmtNum(amtNum * 0.003, 6) + " " + inSym;
+          $("swapMin").textContent = fmtNum(out * (100 - swapState.slip) / 100, swapState.bnbToFist ? 2 : 6) + " " + outSym;
+          $("swapQuote").textContent = state.connected ? "确认无误点兑换，钱包里确认。" : "先连接钱包才能兑换。";
+          $("swapBtn").disabled = !state.connected || state.busy;
+        }).catch(function () { $("swapQuote").textContent = "报价失败：池子流动性不足或金额太大。"; });
+      }
+      function doSwap() {
+        var amt = parseAmount($("swapAmount").value);
+        if (!amt || !swapState.quoteOut) return;
+        var minOut = swapState.quoteOut * BigInt(Math.round((100 - swapState.slip) * 100)) / 10000n;
+        state.busy = true; render(); $("swapBtn").disabled = true;
+        var flow;
+        if (swapState.bnbToFist) {
+          log("用 tBNB 换 FIST，在钱包里确认…");
+          flow = window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: state.account, to: POOL_ADDRESS, value: "0x" + amt.toString(16), data: SEL.swapBnbForFist + padUint(minOut) }] }).then(waitReceipt);
+        } else {
+          log("第一步：授权兑换池花 FIST，在钱包里确认…");
+          flow = sendTx(FIST_ADDRESS, SEL.approve + padAddr(POOL_ADDRESS) + padUint(amt)).then(function () {
+            log("第二步：用 FIST 换 tBNB，在钱包里确认…");
+            return sendTx(POOL_ADDRESS, SEL.swapFistForBnb + padUint(amt) + padUint(minOut));
+          });
+        }
+        flow.then(function () {
+          log("兑换成功。", "good");
+          $("swapAmount").value = "";
+          return refreshOnchain();
+        }).catch(function (e) { log("兑换失败：" + (e && e.message ? e.message : e), "bad"); })
+        .then(function () { state.busy = false; render(); return refreshPool(); });
+      }
+      function addLiquidity() {
+        var fistAmt = parseAmount($("liqFist").value);
+        var bnbAmt = parseAmount($("liqBnb").value);
+        if (!fistAmt || !bnbAmt) { log("先填要存入的 FIST 和 tBNB 数量。", "bad"); return; }
+        state.busy = true; render(); $("addLiqBtn").disabled = true;
+        log("第一步：授权兑换池花 FIST，在钱包里确认…");
+        sendTx(FIST_ADDRESS, SEL.approve + padAddr(POOL_ADDRESS) + padUint(fistAmt)).then(function () {
+          log("第二步：存入流动性，在钱包里确认…");
+          return window.ethereum.request({ method: "eth_sendTransaction", params: [{ from: state.account, to: POOL_ADDRESS, value: "0x" + bnbAmt.toString(16), data: SEL.addLiquidity + padUint(fistAmt) }] }).then(waitReceipt);
+        }).then(function () {
+          log("流动性已添加，你是 LP 了，开始赚手续费。", "good");
+          $("liqFist").value = ""; $("liqBnb").value = "";
+          return refreshOnchain();
+        }).catch(function (e) { log("添加流动性失败：" + (e && e.message ? e.message : e), "bad"); })
+        .then(function () { state.busy = false; render(); return refreshPool(); });
+      }
+      function removeAllLiquidity() {
+        if (swapState.myShares === 0n) return;
+        state.busy = true; render();
+        sendTx(POOL_ADDRESS, SEL.removeLiquidity + padUint(swapState.myShares)).then(function () {
+          log("LP 已全部赎回，FIST 和 tBNB 回到钱包。", "good");
+          return refreshOnchain();
+        }).catch(function (e) { log("赎回失败：" + (e && e.message ? e.message : e), "bad"); })
+        .then(function () { state.busy = false; render(); return refreshPool(); });
+      }
+      function loadSwapHistory() {
+        var topic = "0xbfd50a04f1e6e4aee344f5d0e7f15d74d0dbb58cd1f711daa6463094ca9508cd";
+        /* 公共 RPC 限制 eth_getLogs 区块范围（实测上限 10000 块），分段往回扫，
+           最多 20 段约 20 万块，凑够 8 条即停；单段失败不中断整体。 */
+        rpc("eth_blockNumber", []).then(function (bn) {
+          var latest = parseInt(bn, 16);
+          var found = [];
+          var chain = Promise.resolve();
+          for (var i = 0; i < 20; i++) {
+            (function (idx) {
+              chain = chain.then(function () {
+                if (found.length >= 8) return;
+                var hi = latest - idx * 10000;
+                var lo = Math.max(0, hi - 9999);
+                return rpc("eth_getLogs", [{ address: POOL_ADDRESS, topics: [topic],
+                  fromBlock: "0x" + lo.toString(16), toBlock: "0x" + hi.toString(16) }])
+                  .then(function (logs) { if (logs && logs.length) found = logs.concat(found); })
+                  .catch(function () {});
+              });
+            })(i);
+          }
+          return chain.then(function () { return found; });
+        }).then(function (logs) {
+          var box = $("swapHistory");
+          if (!logs || !logs.length) { box.innerHTML = '<li><span class="who">最近约 20 万个区块内还没有兑换记录</span></li>'; return; }
+          box.innerHTML = logs.slice(-8).reverse().map(function (l) {
+            var who = "0x" + l.topics[1].slice(-40);
+            var d = l.data.slice(2);
+            var bnbToFist = BigInt("0x" + d.slice(0, 64)) === 1n;
+            var amountIn = weiToFist("0x" + d.slice(64, 128));
+            var amountOut = weiToFist("0x" + d.slice(128, 192));
+            var mine = state.connected && who.toLowerCase() === state.account.toLowerCase();
+            return '<li><span class="who mono">' + shortAddr(who) + (mine ? "（你）" : "") + '</span>' +
+              '<span class="cnt" style="color:var(--text)">' +
+              fmtNum(amountIn, bnbToFist ? 6 : 2) + (bnbToFist ? " tBNB → " : " FIST → ") +
+              fmtNum(amountOut, bnbToFist ? 2 : 6) + (bnbToFist ? " FIST" : " tBNB") + "</span></li>";
+          }).join("");
+        }).catch(function () { $("swapHistory").innerHTML = '<li><span class="who">记录读取失败，刷新池子重试</span></li>'; });
+      }
+
+      document.querySelectorAll("[data-goto]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var tab = document.querySelector('.tab[data-page="' + b.dataset.goto + '"]');
+          if (tab) tab.click();
+        });
+      });
+
+      /* Bottom tab navigation */
+      document.querySelectorAll(".tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+          tab.classList.add("active");
+          document.querySelectorAll(".page").forEach(function (pg) { pg.classList.remove("active"); });
+          var target = document.getElementById("page-" + tab.dataset.page);
+          if (target) target.classList.add("active");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (tab.dataset.page === "staking") refreshStaking();
+          if (tab.dataset.page === "swap") refreshPool();
+          if (tab.dataset.page === "data") loadAll();
+          try { history.replaceState(null, "", "#" + tab.dataset.page); } catch (e) {}
+        });
+      });
+      /* Deep link: #mint / #nft / #staking / #swap / #data opens that tab, refresh stays put */
+      (function () {
+        var h = (location.hash || "").replace("#", "");
+        if (h && h !== "mint") {
+          var t = document.querySelector('.tab[data-page="' + h + '"]');
+          if (t) t.click();
+        }
+      })();
+
+      /* ---------------- 事件 ---------------- */
+      els.connectBtn.addEventListener("click", function () {
+        if (state.connected) return;
+        ONCHAIN ? onchainConnect() : demoConnect();
+      });
+      $("connectBtnTop").addEventListener("click", function () {
+        if (state.connected) return;
+        ONCHAIN ? onchainConnect() : demoConnect();
+      });
+      setInterval(function () {
+        var b = $("connectBtnTop");
+        if (state.connected) { b.textContent = "已连接 · " + shortAddr(state.account); b.disabled = true; }
+        else { b.textContent = "连接钱包"; b.disabled = false; }
+      }, 800);
+      els.mintBtn.addEventListener("click", function () {
+        if (!state.connected || state.busy) return;
+        ONCHAIN ? onchainMint() : demoMint();
+      });
+      $("stakeActions").addEventListener("click", function (e) {
+        if (e.target.getAttribute("data-connect")) { if (!state.connected) { ONCHAIN ? onchainConnect() : demoConnect(); } return; }
+        if (!state.connected || state.busy) return;
+        if (e.target.getAttribute("data-goto-mint")) { var t=document.querySelector('.tab[data-page="mint"]'); if(t)t.click(); return; }
+        var sId = e.target.getAttribute("data-stake");
+        var uId = e.target.getAttribute("data-unstake");
+        if (sId) stakeNft(Number(sId));
+        else if (uId) unstakeNft(Number(uId));
+      });
+      $("claimBtn").addEventListener("click", function () {
+        if (!state.connected || state.busy) return;
+        claimRewards();
+      });
+      $("refreshStakeBtn").addEventListener("click", function () {
+        if (!state.connected) { log("先连接钱包，再刷新质押数据。", "bad"); return; }
+        refreshStaking();
+      });
+      $("swapDirBtn").addEventListener("click", function () {
+        swapState.bnbToFist = !swapState.bnbToFist;
+        $("swapAmount").value = "";
+        updateSwapLabels();
+        updateQuote();
+      });
+      $("swapMaxBtn").addEventListener("click", function () {
+        if (!state.connected) { log("先连接钱包。", "bad"); return; }
+        var bal = swapState.bnbToFist ? swapState.balBnb : swapState.balFist;
+        if (bal == null) return;
+        var v = swapState.bnbToFist ? Math.max(0, bal - 0.0005) : bal;
+        $("swapAmount").value = v > 0 ? String(v) : "";
+        updateQuote();
+      });
+      document.querySelectorAll(".slip-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          swapState.slip = Number(b.dataset.slip);
+          updateSwapLabels();
+          updateQuote();
+        });
+      });
+      $("liqFist").addEventListener("input", function () {
+        var v = Number($("liqFist").value);
+        if (v > 0 && swapState.reserveFist > 0) {
+          $("liqBnb").value = (v * swapState.reserveBnb / swapState.reserveFist).toFixed(8);
+          $("liqHint").textContent = "按当前池子比例配对，存入后按份额分手续费。";
+        }
+      });
+      $("liqBnb").addEventListener("input", function () {
+        var v = Number($("liqBnb").value);
+        if (v > 0 && swapState.reserveBnb > 0) {
+          $("liqFist").value = (v * swapState.reserveFist / swapState.reserveBnb).toFixed(2);
+          $("liqHint").textContent = "按当前池子比例配对，存入后按份额分手续费。";
+        }
+      });
+      $("addLiqBtn").addEventListener("click", function () {
+        if (!state.connected) { log("先连接钱包。", "bad"); return; }
+        if (!state.busy) addLiquidity();
+      });
+      $("swapAmount").addEventListener("input", updateQuote);
+      $("swapBtn").addEventListener("click", function () { if (state.connected && !state.busy) doSwap(); });
+      $("removeLiqBtn").addEventListener("click", function () { if (state.connected && !state.busy) removeAllLiquidity(); });
+      $("refreshPoolBtn").addEventListener("click", refreshPool);
+      els.faucetBtn.addEventListener("click", function () {
+        if (ONCHAIN) { log("链上模式没有演示水龙头，FIST 要部署方从合约转给你。", "bad"); return; }
+        if (!demo.connected) { log("先连接演示钱包，再领演示 FIST。", "bad"); return; }
+        demo.balance += 1000;
+        state.balance = demo.balance;
+        log("已领 <b>1,000 演示 FIST</b>，余额 " + fmt(demo.balance) + " FIST。", "good");
+        render();
+      });
+      els.resetBtn.addEventListener("click", function () {
+        if (ONCHAIN) { log("链上模式不能重置，链上数据改不了。", "bad"); return; }
+        demo = { balance: 1000, minted: 0, myNfts: [], connected: demo.connected };
+        state.balance = demo.connected ? demo.balance : null;
+        state.minted = 0;
+        state.myNfts = [];
+        log("演示已重置：余额回到 1,000 FIST，NFT 清空。");
+        render();
+      });
+      if (ONCHAIN && window.ethereum && window.ethereum.on) {
+        window.ethereum.on("accountsChanged", function () { location.reload(); });
+        window.ethereum.on("chainChanged", function () { location.reload(); });
+      }
+
+      /* ---------------- 全网画廊 / 数据 / 排行榜（公开 RPC 只读） ---------------- */
+      var RPCS = [
+        "https://bsc-testnet-dataseed.bnbchain.org",
+        "https://bsc-testnet-rpc.publicnode.com",
+        "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
+      ];
+      function rpc(method, params) {
+        var i = 0;
+        function attempt() {
+          return fetch(RPCS[i], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params })
+          }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j.error) throw new Error(j.error.message || "RPC error");
+            return j.result;
+          }).catch(function (e) {
+            i += 1;
+            if (i < RPCS.length) return attempt();
+            throw e;
+          });
+        }
+        return attempt();
+      }
+      function rpcCall(to, data) {
+        var i = 0;
+        function attempt() {
+          return fetch(RPCS[i], {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: to, data: data }, "latest"] })
+          }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j.error) throw new Error(j.error.message || "RPC error");
+            return j.result;
+          }).catch(function (e) {
+            i += 1;
+            if (i < RPCS.length) return attempt();
+            throw e;
+          });
+        }
+        return attempt();
+      }
+      function renderAll(total, owners, collected) {
+        $("statMinted").textContent = fmt(total);
+        $("statCollected").textContent = fmt(collected);
+        $("statLeft").textContent = fmt(Math.max(0, MAX_SUPPLY - total));
+        var counts = {};
+        owners.forEach(function (o) { if (o) counts[o] = (counts[o] || 0) + 1; });
+        var holders = Object.keys(counts);
+        $("statHolders").textContent = fmt(holders.length);
+        $("allCount").innerHTML = total
+          ? "共 <b>" + total + "</b> 张 · " + holders.length + " 个持有人"
+          : "还没有人 Mint";
+        // 画廊：最新在前，最多展示 60 张
+        var grid = $("allGrid");
+        grid.innerHTML = "";
+        var show = Math.min(total, 60);
+        for (var k = 0; k < show; k++) {
+          var id = total - k;
+          var owner = owners[id - 1] || "";
+          var card = document.createElement("article");
+          card.className = "nft";
+          card.innerHTML = nftArt(id) +
+            '<div class="meta"><div class="name">FNFT #' + String(id).padStart(3, "0") + "</div>" +
+            '<div class="desc">' + tierLabel(id) + '</div>' +
+            '<div class="owner mono">持有人 ' + (owner ? shortAddr(owner) : "读取失败") + "</div></div>";
+          grid.appendChild(card);
+        }
+        $("allEmpty").style.display = total ? "none" : "";
+        if (total > show) $("allHint").textContent = "只展示最新 60 张，共 " + total + " 张。公开只读，不签名、不花 Gas。";
+        // 排行榜
+        var rank = holders.sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 10);
+        var list = $("rankList");
+        list.innerHTML = "";
+        rank.forEach(function (addr, idx) {
+          var li = document.createElement("li");
+          var mine = state.account && addr.toLowerCase() === state.account.toLowerCase();
+          li.innerHTML = '<span class="no">' + (idx + 1) + '</span>' +
+            '<span class="who mono">' + shortAddr(addr) + (mine ? "（你）" : "") + "</span>" +
+            '<span class="cnt">' + counts[addr] + " 张</span>";
+          list.appendChild(li);
+        });
+        $("rankHint").textContent = rank.length ? "前 10 名 · 刷新链上数据可更新。" : "暂无持有人。";
+      }
+
+      var STAKED_TOPIC = "0x9e71bc8eea02a63969f509818f2dafb9254532904319f9dbda79b67bd34a5f3d";
+      var UNSTAKED_TOPIC = "0x0f5bb82176feb1b5e747e28471aa92156a04d9f3ab9f45f28e2d704232b93f75";
+      function rpcRaw(method, params) {
+        var i = 0;
+        function attempt() {
+          return fetch(RPCS[i], {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: method, params: params })
+          }).then(function (r) { return r.json(); }).then(function (j) {
+            if (j.error) throw new Error(j.error.message || "RPC error");
+            return j.result;
+          }).catch(function (e) { i += 1; if (i < RPCS.length) return attempt(); throw e; });
+        }
+        return attempt();
+      }
+      function loadStakeDurations() {
+        return rpcRaw("eth_blockNumber", []).then(function (bnHex) {
+          var latest = Number(BigInt(bnHex));
+          var from = Math.max(0, latest - 200000); // 约 7 天区块，覆盖质押合约上线以来
+          var logs = [], chain = Promise.resolve();
+          for (var start = from; start <= latest; start += 40000) {
+            (function (a, b) {
+              chain = chain.then(function () {
+                return rpcRaw("eth_getLogs", [{
+                  address: STAKING_ADDRESS,
+                  topics: [[STAKED_TOPIC, UNSTAKED_TOPIC]],
+                  fromBlock: "0x" + a.toString(16), toBlock: "0x" + b.toString(16)
+                }]).then(function (ls) { logs = logs.concat(ls || []); }).catch(function () {});
+              });
+            })(start, Math.min(start + 39999, latest));
+          }
+          return chain.then(function () {
+            logs.sort(function (x, y) { return Number(BigInt(x.blockNumber)) - Number(BigInt(y.blockNumber)); });
+            var open = {}, totals = {}, blocks = {};
+            logs.forEach(function (l) { blocks[l.blockNumber] = true; });
+            var times = {}, tchain = Promise.resolve();
+            Object.keys(blocks).forEach(function (bn) {
+              tchain = tchain.then(function () {
+                return rpcRaw("eth_getBlockByNumber", [bn, false])
+                  .then(function (b) { times[bn] = Number(BigInt(b.timestamp)); }).catch(function () {});
+              });
+            });
+            return tchain.then(function () {
+              var now = Math.floor(Date.now() / 1000);
+              logs.forEach(function (l) {
+                var id = Number(BigInt(l.topics[2])), t = times[l.blockNumber] || now;
+                if (l.topics[0] === STAKED_TOPIC) open[id] = t;
+                else if (open[id]) { totals[id] = (totals[id] || 0) + (t - open[id]); delete open[id]; }
+              });
+              Object.keys(open).forEach(function (id) { totals[id] = (totals[id] || 0) + (now - open[id]); });
+              stakeSeconds = totals;
+            });
+          });
+        }).catch(function () {});
+      }
+      function loadAll() {
+        if (!ONCHAIN) return;
+        $("allHint").textContent = "正在读取链上数据…";
+        Promise.all([
+          rpcCall(FNFT_ADDRESS, SEL.totalSupply),
+          rpcCall(FIST_ADDRESS, SEL.balanceOf + padAddr(FNFT_ADDRESS)),
+          loadStakeDurations()
+        ]).then(function (r) {
+          var total = Number(BigInt(r[0]));
+          var collected = weiToFist(r[1]);
+          var owners = new Array(total).fill(null);
+          var chain = Promise.resolve();
+          for (var start = 1; start <= total; start += 50) {
+            (function (fromId) {
+              chain = chain.then(function () {
+                var ids = [];
+                for (var id = fromId; id < Math.min(fromId + 50, total + 1); id++) ids.push(id);
+                return Promise.all(ids.map(function (id) {
+                  return rpcCall(FNFT_ADDRESS, SEL.ownerOf + padUint(id))
+                    .then(function (hex) { owners[id - 1] = "0x" + hex.slice(-40); })
+                    .catch(function () { owners[id - 1] = null; });
+                }));
+              });
+            })(start);
+          }
+          return chain.then(function () {
+            renderAll(total, owners, collected);
+            if (total <= 60) $("allHint").textContent = "已更新 · 公开只读，不签名、不花 Gas。";
+          });
+        }).catch(function () {
+          $("allCount").textContent = "链上数据读取失败";
+          $("allHint").textContent = "公共节点暂时没响应，点「刷新链上数据」重试；Mint 功能不受影响。";
+          $("rankHint").textContent = "排行榜读取失败，稍后刷新。";
+        });
+      }
+      $("refreshAllBtn").addEventListener("click", loadAll);
+
+      /* ---------------- 初始化 ---------------- */
+      if (ONCHAIN) {
+        els.badge.classList.add("live");
+        els.modeText.textContent = "链上模式 · BSC 测试网";
+        els.panelSub.textContent = "连接 MetaMask 后读真实测试网余额，Mint 真正上链。";
+        $("fistAddrCell").textContent = FIST_ADDRESS;
+        $("fnftAddrCell").textContent = FNFT_ADDRESS;
+        log("已连接 BSC 测试网，点右上角连接钱包。");
+        loadAll();
+        refreshPool();
+      } else {
+        log("当前是<b>演示模式</b>：合约还没部署到 BSC 测试网，先本地走一遍闭环。");
+        log("点「连接演示钱包」，领 1,000 演示 FIST，再 Mint。");
+      }
+      render();
+    </script>
+    <script>
+      /* v3 纯展示增强：只读页面已显示的数字画条、转发连接入口，不改原链上逻辑 */
+      (function () {
+        var top = document.getElementById("connectBtnTop");
+        document.querySelectorAll(".js-connect").forEach(function (b) {
+          b.addEventListener("click", function () { if (top && !top.disabled) top.click(); });
+        });
+        document.querySelectorAll("[data-scroll-to]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var t = document.getElementById(b.getAttribute("data-scroll-to"));
+            if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+        document.querySelectorAll("[data-hero-cta]").forEach(function (b) {
+          b.addEventListener("click", function () {
+            if (top && !top.disabled) top.click();
+            var t = document.getElementById("mintPanel");
+            if (t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        });
+        function syncConnect() {
+          if (!top) return;
+          document.querySelectorAll(".js-connect").forEach(function (b) {
+            b.textContent = top.disabled ? top.textContent : "连接钱包";
+            b.disabled = !!top.disabled;
+          });
+          var cta = document.querySelector("[data-hero-cta]");
+          if (cta) cta.textContent = top.disabled ? "已连接 · 去 Mint ↓" : "连接钱包 · 开始 Mint";
+        }
+        function paintPoolBar() {
+          var el = document.getElementById("rewardPool"), fill = document.getElementById("poolBarFill");
+          if (!el || !fill) return;
+          var v = parseFloat(String(el.textContent).replace(/[^0-9.]/g, ""));
+          fill.style.width = isNaN(v) ? "0%" : Math.min(100, v / 100000 * 100) + "%";
+        }
+        function paintRankBars() {
+          var list = document.getElementById("rankList");
+          if (!list) return;
+          var counts = [];
+          list.querySelectorAll("li").forEach(function (li) {
+            var c = li.querySelector(".cnt");
+            counts.push(c ? parseFloat(String(c.textContent).replace(/[^0-9.]/g, "")) || 0 : 0);
+          });
+          var max = Math.max.apply(null, counts.concat([1]));
+          list.querySelectorAll("li").forEach(function (li, i) {
+            var f = li.querySelector(".rank-fill");
+            if (!f) { f = document.createElement("span"); f.className = "rank-fill"; li.insertBefore(f, li.firstChild); }
+            f.style.width = (counts[i] / max * 100) + "%";
+          });
+        }
+        var poolEl = document.getElementById("rewardPool");
+        if (poolEl && window.MutationObserver) new MutationObserver(paintPoolBar).observe(poolEl, { childList: true, characterData: true, subtree: true });
+        var rankEl = document.getElementById("rankList");
+        if (rankEl && window.MutationObserver) new MutationObserver(function () { paintRankBars(); }).observe(rankEl, { childList: true });
+
+        function syncMinted() {
+          var stat = document.getElementById("statMinted"), big = document.getElementById("minted");
+          var bar = document.getElementById("supplyBar"), wrap = document.getElementById("supplyBarWrap");
+          if (!stat || !big) return;
+          var v = parseFloat(String(stat.textContent).replace(/[^0-9.]/g, ""));
+          if (isNaN(v)) return;
+          big.textContent = stat.textContent;
+          if (bar) bar.style.width = Math.min(100, v / 1000 * 100) + "%";
+          if (wrap) wrap.setAttribute("aria-valuenow", v);
+        }
+        var statEl = document.getElementById("statMinted");
+        if (statEl && window.MutationObserver) new MutationObserver(syncMinted).observe(statEl, { childList: true, characterData: true, subtree: true });
+        setInterval(syncConnect, 900); syncConnect(); paintPoolBar(); syncMinted();
+      })();
+    </script>
+  </body>
+</html>
